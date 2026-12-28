@@ -1,5 +1,7 @@
 # EngaVeedu
 
+[Website](https://praveen-degreed.github.io/engaveedu/) · [Privacy policy](https://praveen-degreed.github.io/engaveedu/privacy.html)
+
 **EngaVeedu** ("our house" in Tamil) is an Android app for people who are building a house. It keeps every payment, bill and photo in one place, and shows who was paid, for what and when.
 
 - **Your data is yours.** Everything is saved on your phone. There is no server and no EngaVeedu account.
