@@ -1,0 +1,69 @@
+name: Build
+# Every push is checked. A tag like v1.3.0 also builds the signed APK and puts it on the release page.
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run check
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Tag must match the version in app.json
+        run: test "$TAG" = "v$(jq -r .expo.version app.json)"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22 }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 17 }
+      - run: npm ci
+      - run: npx expo prebuild -p android --no-install
+      - name: Put the signing key in place
+        env:
+          KEYSTORE: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          PROPERTIES: ${{ secrets.SIGNING_PROPERTIES }}
+        run: |
+          test -n "$KEYSTORE" && test -n "$PROPERTIES" || { echo "::error::The signing secrets are missing. See README.md."; exit 1; }
+          umask 077; mkdir -p signing
+          printf '%s' "$KEYSTORE" | base64 -d > signing/engaveedu.jks
+          printf '%s\n' "$PROPERTIES" > signing/signing.properties
+      - name: Build the APK
+        working-directory: android
+        run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --console=plain
+      - name: Check the signature
+        run: |
+          APK="EngaVeedu-$TAG.apk"; cp android/app/build/outputs/apk/release/app-release.apk "$APK"
+          SIGNER=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner
+          # Another key could not update the installed app, and Google sign-in would stop working.
+          "$SIGNER" verify --print-certs "$APK" | tee /dev/stderr | grep -q fffa040834fb856ec1ceb378c93704f7183af7a1
+      - name: Remove the signing key
+        if: always()
+        run: rm -rf signing
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$TAG" "EngaVeedu-$TAG.apk" --title "EngaVeedu $TAG" --generate-notes --verify-tag

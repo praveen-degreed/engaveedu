@@ -1,0 +1,59 @@
+{
+  "expo": {
+    "name": "EngaVeedu",
+    "slug": "engaveedu",
+    "version": "1.3.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0F2350",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.engaveedu.app",
+      "versionCode": 4
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-sqlite",
+      "expo-sharing",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "EngaVeedu uses the camera to take bill and site photos.",
+          "photosPermission": "EngaVeedu uses your photos to attach bills and site pictures.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0F2350",
+          "image": "./assets/android-icon-foreground.png",
+          "imageWidth": 220
+        }
+      ],
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "node_modules/@expo-google-fonts/figtree/400Regular/Figtree_400Regular.ttf",
+            "node_modules/@expo-google-fonts/figtree/500Medium/Figtree_500Medium.ttf",
+            "node_modules/@expo-google-fonts/figtree/600SemiBold/Figtree_600SemiBold.ttf",
+            "node_modules/@expo-google-fonts/figtree/700Bold/Figtree_700Bold.ttf"
+          ]
+        }
+      ],
+      "./tools/with-signing.js"
+    ]
+  }
+}

@@ -1,0 +1,118 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css";
+@import "nativewind/theme";
+
+@theme {
+  --text-2xs: 0.625rem;
+  --text-2xs--line-height: 1.4;
+}
+
+/* ─── Theme: design tokens (light / dark) ─────────────────────────
+   1. :root              — light defaults (all platforms)
+   2. @media dark :root  — dark defaults; nativewind maps this to
+                           Appearance.getColorScheme() on native.
+   3. :root.dark / :root.light — higher specificity for web class toggle. */
+@layer theme {
+  :root {
+    --primary: 31 85 224;
+    --primary-foreground: 255 255 255;
+    --card: 255 255 255;
+    --secondary: 223 231 246;
+    --secondary-foreground: 11 21 51;
+    --background: 243 246 252;
+    --popover: 255 255 255;
+    --popover-foreground: 11 21 51;
+    --muted: 232 239 253;
+    --muted-foreground: 90 103 136;
+    --destructive: 168 45 26;
+    --foreground: 11 21 51;
+    --border: 195 208 234;
+    --input: 195 208 234;
+    --ring: 31 85 224;
+    --accent: 234 241 255;
+    --accent-foreground: 31 85 224;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --primary: 31 85 224;
+      --primary-foreground: 255 255 255;
+      --card: 255 255 255;
+      --secondary: 223 231 246;
+      --secondary-foreground: 11 21 51;
+      --background: 243 246 252;
+      --popover: 255 255 255;
+      --popover-foreground: 11 21 51;
+      --muted: 232 239 253;
+      --muted-foreground: 90 103 136;
+      --destructive: 168 45 26;
+      --foreground: 11 21 51;
+      --border: 195 208 234;
+      --input: 195 208 234;
+      --accent: 234 241 255;
+      --accent-foreground: 31 85 224;
+      --ring: 31 85 224;
+    }
+  }
+
+  :root.dark {
+    --primary: 31 85 224;
+    --primary-foreground: 255 255 255;
+    --card: 255 255 255;
+    --secondary: 223 231 246;
+    --secondary-foreground: 11 21 51;
+    --background: 243 246 252;
+    --popover: 255 255 255;
+    --popover-foreground: 11 21 51;
+    --muted: 232 239 253;
+    --muted-foreground: 90 103 136;
+    --destructive: 168 45 26;
+    --foreground: 11 21 51;
+    --border: 195 208 234;
+    --input: 195 208 234;
+    --accent: 234 241 255;
+    --accent-foreground: 31 85 224;
+    --ring: 31 85 224;
+  }
+
+  :root.light {
+    --primary: 31 85 224;
+    --primary-foreground: 255 255 255;
+    --card: 255 255 255;
+    --secondary: 223 231 246;
+    --secondary-foreground: 11 21 51;
+    --background: 243 246 252;
+    --popover: 255 255 255;
+    --popover-foreground: 11 21 51;
+    --muted: 232 239 253;
+    --muted-foreground: 90 103 136;
+    --destructive: 168 45 26;
+    --foreground: 11 21 51;
+    --border: 195 208 234;
+    --input: 195 208 234;
+    --ring: 31 85 224;
+    --accent: 234 241 255;
+    --accent-foreground: 31 85 224;
+  }
+}
+
+@theme inline {
+  --color-primary: rgb(var(--primary));
+  --color-primary-foreground: rgb(var(--primary-foreground));
+  --color-card: rgb(var(--card));
+  --color-secondary: rgb(var(--secondary));
+  --color-secondary-foreground: rgb(var(--secondary-foreground));
+  --color-background: rgb(var(--background));
+  --color-popover: rgb(var(--popover));
+  --color-popover-foreground: rgb(var(--popover-foreground));
+  --color-muted: rgb(var(--muted));
+  --color-muted-foreground: rgb(var(--muted-foreground));
+  --color-destructive: rgb(var(--destructive));
+  --color-foreground: rgb(var(--foreground));
+  --color-border: rgb(var(--border));
+  --color-input: rgb(var(--input));
+  --color-ring: rgb(var(--ring));
+  --color-accent: rgb(var(--accent));
+  --color-accent-foreground: rgb(var(--accent-foreground));
+}
