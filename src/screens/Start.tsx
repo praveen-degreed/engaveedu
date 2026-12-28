@@ -49,7 +49,7 @@ export function Start({ navigation }: Props<'Start'>) {
   });
   const choices: { icon: PicName; title: string; sub: string; go: () => void; main?: boolean }[] = [
     { icon: 'site', title: 'Start empty', sub: 'Add your first payment', go: () => finish(false), main: true },
-    { icon: 'sheet', title: 'Load my Excel', sub: 'From this phone', go: () => finish(true) },
+    { icon: 'sheet', title: 'Load my Excel', sub: 'From this phone or Google Drive', go: () => finish(true) },
     { icon: 'bill', title: 'Use our template', sub: 'Fill it in, then load it', go: () => setTemplate(true) },
   ];
   return <KeyboardAvoidingView behavior="padding" style={s.dark}>{front && <StatusBar style="light" />}

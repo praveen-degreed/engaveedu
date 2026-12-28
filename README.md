@@ -31,7 +31,7 @@ The pictures show a made-up house.
 - Send a day-by-day statement as a picture or PDF, for all payments or only one category.
 
 **Excel and PDF**
-- Load an existing Excel. The app guesses the columns, warns about possible duplicates and shows the total before it saves anything.
+- Load an existing Excel from the phone or Google Drive, or send one to EngaVeedu from another app. For a Google Sheet, use **Share & export > Send a copy > Excel** in Google Sheets. The app guesses the columns, warns about possible duplicates and shows the total before it saves anything.
 - No Excel yet? Get a template from the app and fill it in.
 - Filter by date, person, category and payment method, then send only those entries as Excel or PDF. Private notes stay out unless you add them.
 

@@ -1,14 +1,15 @@
 import '@/global.css';
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Alert, Linking, Pressable, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as Splash from 'expo-splash-screen';
-import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
+import { DefaultTheme, NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator, type BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
-import { loadStore, useData } from './src/data/store';
+import { getData, loadStore, useData } from './src/data/store';
+import { hasReceived } from './src/excel/received';
 import type { LineName } from './src/icons/names';
 import { Line } from './src/icons/Icon';
 import { Empty, T } from './src/ui/kit';
@@ -68,10 +69,18 @@ export default function App() {
   const load = useCallback(() => { setState('loading'); loadStore().then(() => setState('ready'), () => setState('failed')); }, []);
   useEffect(load, [load]);
   useEffect(() => (state === 'ready' ? startBackups() : undefined), [state]);
+  const nav = useNavigationContainerRef<Routes>();
+  /** Another app sent an Excel: open it, ready to check. A house without a name gets its name first. */
+  const openReceived = useCallback(() => {
+    if (!nav.isReady() || !hasReceived()) return;
+    if (getData().house.ready) nav.navigate('ImportExcel', { sent: Date.now() });
+    else Alert.alert('Your Excel is ready to load', 'Name your house first, then tap Load my Excel.');
+  }, [nav]);
+  useEffect(() => { const l = Linking.addEventListener('url', openReceived); return () => l.remove(); }, [openReceived]);
   const shown = state !== 'loading';
   useEffect(() => { if (shown) Splash.hideAsync().catch(() => {}); }, [shown]);
   if (!shown) return null;
   return <GluestackUIProvider mode="light"><SafeAreaProvider><StatusBar style="dark" />
     {state === 'failed' ? <View style={{ flex: 1, justifyContent: 'center' }}><Empty icon="lock" title="Could not open your data" text="Nothing was deleted. Free some space on the phone, then try again." action="Try again" onAction={load} /></View>
-      : <NavigationContainer theme={theme}><Screens /></NavigationContainer>}</SafeAreaProvider></GluestackUIProvider>;
+      : <NavigationContainer ref={nav} onReady={openReceived} theme={theme}><Screens /></NavigationContainer>}</SafeAreaProvider></GluestackUIProvider>;
 }

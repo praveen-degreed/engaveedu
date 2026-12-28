@@ -2,7 +2,7 @@
   "expo": {
     "name": "EngaVeedu",
     "slug": "engaveedu",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -18,14 +18,25 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.engaveedu.app",
-      "versionCode": 4
+      "versionCode": 5
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
       "expo-sqlite",
-      "expo-sharing",
+      [
+        "expo-sharing",
+        {
+          "android": {
+            "enabled": true,
+            "singleShareMimeTypes": [
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+              "application/vnd.ms-excel"
+            ]
+          }
+        }
+      ],
       [
         "expo-image-picker",
         {
@@ -53,7 +64,8 @@
           ]
         }
       ],
-      "./tools/with-signing.js"
+      "./tools/with-signing.js",
+      "./tools/with-shared-once.js"
     ]
   }
 }
