@@ -1,5 +1,6 @@
 import * as SQLite from 'expo-sqlite';
 import { useSyncExternalStore } from 'react';
+import { edited } from './history';
 import { DEFAULT_CATEGORIES } from './seed';
 import type { AppData, Category, Entry, House, NewEntry, NewPerson, NewPost, Person, Post } from './types';
 
@@ -44,7 +45,7 @@ export async function renameCategory(from: string, to: string) {
 }
 export async function addEntry(e: NewEntry): Promise<Entry> { const x = { ...e, id: newId(), createdAt: now(), updatedAt: now() }; await put('entries', x.id, x); set({ ...data, entries: [...data.entries, x].sort(byDate) }); return x; }
 export async function updateEntry(id: string, ch: Partial<NewEntry>) {
-  const old = data.entries.find((e) => e.id === id); if (!old) return; const x = { ...old, ...ch, updatedAt: now() };
+  const old = data.entries.find((e) => e.id === id); if (!old) return; const x = edited(old, ch, data.people, now());
   await put('entries', id, x); set({ ...data, entries: data.entries.map((e) => (e.id === id ? x : e)).sort(byDate) });
 }
 export async function deleteEntry(id: string) { await del('entries', id); set({ ...data, entries: data.entries.filter((e) => e.id !== id) }); }

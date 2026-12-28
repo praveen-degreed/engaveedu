@@ -1,12 +1,13 @@
 import React, { useRef, useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
-import { dateLong, isoDate, rupees } from '../data/format';
+import { dateLong, isoDate, rupees, when } from '../data/format';
 import { deleteEntry, useData } from '../data/store';
 import type { Entry } from '../data/types';
 import { Pic } from '../icons/Icon';
 import { categoryIcon, type PicName } from '../icons/names';
 import { Btn, Card, Empty, Head, KV, Page, Sub, T, Tag } from '../ui/kit';
 import type { Props } from '../ui/nav';
+import { C } from '../ui/theme';
 import { PhotoStrip } from './parts/money/Photos';
 import { ReceiptSheet } from './parts/money/ReceiptSheet';
 import { dropUnusedPhotos, KIND_LABEL, say } from './parts/money/util';
@@ -35,8 +36,11 @@ export function EntryDetail({ navigation, route }: Props<'Entry'>) {
       <KV k="Added on" v={Number.isNaN(added.getTime()) ? 'Not known' : dateLong(isoDate(added))} last />
     </Card>
     {e.photos.length > 0 && <><Head title="Photos" right="Tap to open" /><PhotoStrip photos={e.photos} /></>}
+    {!!e.history?.length && <><Head title="Changes" right={`${e.history.length} ${e.history.length === 1 ? 'edit' : 'edits'}`} />
+      <Card pad={0} style={{ paddingHorizontal: 14 }}>{e.history.map((h, i) => <View key={`${h.at}${i}`} style={[s.change, i > 0 && s.line]}><Sub>{when(h.at)}</Sub>
+        {h.what.map((w) => <T key={w.field} accessibilityLabel={`${w.field} changed from ${w.from} to ${w.to}`}><T w="semi">{w.field}: </T>{w.from}  →  {w.to}</T>)}</View>)}</Card></>}
     <Card pad={6} style={{ flexDirection: 'row' }}><Quick icon="bill" label="Copy entry" onPress={() => navigation.navigate('AddEntry', { copyOf: e.id })} />{e.kind === 'payment' && <Quick icon="invite" label="Share receipt" onPress={() => setReceipt(true)} />}</Card>
     {e.kind === 'payment' && <ReceiptSheet open={receipt} onClose={() => setReceipt(false)} entry={e} person={person?.name} house={d.house.name} />}
   </Page>;
 }
-const s = StyleSheet.create({ quick: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 84 }, value: { textAlign: 'right', flexShrink: 1 } });
+const s = StyleSheet.create({ quick: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 84 }, value: { textAlign: 'right', flexShrink: 1 }, change: { paddingVertical: 12, gap: 4 }, line: { borderTopWidth: 1, borderTopColor: C.line } });
