@@ -4,7 +4,7 @@ import { after, beforeEach, test } from 'node:test';
 import { fakeDrive as makeFake } from '../../tools/fake-drive.mjs';
 import type { AppData, Entry } from '../data/types';
 import { Drive, DriveError } from './drive';
-import { BadBackup, backup, fetchPhotos, findBackups, hashOf, OtherBackup, readBackup, type Link, type PhotoFiles } from './sync';
+import { BadBackup, backup, fetchPhotos, findBackups, hashOf, OtherBackup, readBackup, saveCopy, type Link, type PhotoFiles } from './sync';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const fakeDrive = makeFake as () => any;
 const entry = (id: string, photos: string[] = []): Entry => ({ id, kind: 'payment', date: '2026-12-28', description: 'கம்பி & "rods"', category: 'Steel', amount: 10, method: 'GPay', personId: null, note: 'n', photos, createdAt: '', updatedAt: '' });
@@ -48,6 +48,12 @@ test('an old token is renewed once; a refused one asks to sign in', async () => 
 test('Drive problems are told apart', async () => {
   for (const [status, reason, want] of [[403, 'storageQuotaExceeded', 'full'], [403, 'accessNotConfigured', 'setup'], [403, 'userRateLimitExceeded', 'busy'], [403, 'insufficientPermissions', 'permission'], [500, '', 'busy']] as const) { s.fail = () => ({ status, reason }); await assert.rejects(findBackups(drive), (e: DriveError) => e.problem === want); }
   await assert.rejects(findBackups(new Drive({ token: async () => 'good' }, fetch as never, 'http://127.0.0.1:1')), (e: DriveError) => e.problem === 'offline');
+});
+test('dated Excel copies pile up in one folder and backups leave them alone', async () => {
+  const d = make([entry('1')]); const l = await save(d, null); const x = new Uint8Array([7]);
+  assert.equal(await saveCopy(drive, l.folder, 'Marutham', '28 Dec 2026 3.10 pm', x), 'Marutham 28 Dec 2026 3.10 pm.xlsx'); await saveCopy(drive, l.folder, 'Marutham', '29 Dec 2026 9.00 am', x);
+  await save(make([entry('1'), entry('2')]), l); assert.equal(names().filter((n: string) => n === 'Excel copies').length, 1); assert.equal(names().filter((n: string) => n.endsWith('m.xlsx') && n !== 'Marutham.xlsx').length, 2);
+  assert.equal((await findBackups(drive)).length, 1); assert.deepEqual([...s.files.values()].filter((f: { appProperties: { ev: string } }) => f.appProperties.ev === 'copy').map((f: { content: Buffer }) => f.content[0]), [7, 7]);
 });
 test('a damaged or newer backup is refused', async () => {
   await save(make([entry('1')]), null); const [f] = await findBackups(drive); const x = s.files.get(f.dataId);

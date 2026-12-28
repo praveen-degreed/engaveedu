@@ -55,6 +55,12 @@ export async function backup(drive: Drive, o: { data: AppData; link: Link | null
   await drive.put({ id: role(files, 'excel')?.id, parent: link.folder, name: `${house}.xlsx`, type: XLSX, props: { ev: 'excel' }, bytes: new Uint8Array(o.excel()) });
   const all: Link = { ...saved, excel: hash }; await o.remember(all); return all;
 }
+/** Puts a separate Excel with its own date in "Excel copies". Backups never change or replace it. Returns its name. */
+export async function saveCopy(drive: Drive, folder: string, house: string, stamp: string, excel: Uint8Array<ArrayBuffer>): Promise<string> {
+  const parent = role(await drive.inFolder(folder), 'copies')?.id ?? (await drive.folder('Excel copies', 'copies', folder));
+  const name = `${house.trim() || 'My house'} ${stamp}.xlsx`;
+  await drive.put({ parent, name, type: XLSX, props: { ev: 'copy' }, bytes: excel }); return name;
+}
 export class BadBackup extends Error {}
 /** Reads and checks the data of a backup. The phone's own data is not touched. */
 export async function readBackup(drive: Drive, f: Found): Promise<AppData> {

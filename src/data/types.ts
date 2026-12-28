@@ -5,7 +5,10 @@ export interface Entry {
   id: string; kind: EntryKind; date: string /* YYYY-MM-DD */; description: string; category: string;
   amount: number /* rupees, always positive */; method: Method; personId: string | null; note: string;
   photos: string[] /* file names, see data/photos.ts */; createdAt: string; updatedAt: string;
+  history?: Change[] /* edits, newest first. Missing when never edited since 1.5 */;
 }
+/** One edit of an entry. */
+export interface Change { at: string; what: { field: string; from: string; to: string }[] }
 export type PersonKind = 'work' | 'material' | 'service';
 export type PayBasis = 'fixed' | 'sqft' | 'day' | 'point';
 export interface Deal { basis: PayBasis; units: number; rate: number; agreed: number }
@@ -14,6 +17,6 @@ export interface Post { id: string; date: string; title: string; note: string; p
 export interface Category { name: string; hint: string }
 export interface House { name: string; budget: number /* 0 = not set */; ready: boolean /* onboarding finished */ }
 export interface AppData { house: House; people: Person[]; entries: Entry[]; posts: Post[]; categories: Category[] }
-export type NewEntry = Omit<Entry, 'id' | 'createdAt' | 'updatedAt'>;
+export type NewEntry = Omit<Entry, 'id' | 'createdAt' | 'updatedAt' | 'history'>;
 export type NewPerson = Omit<Person, 'id' | 'createdAt'>;
 export type NewPost = Omit<Post, 'id' | 'createdAt'>;

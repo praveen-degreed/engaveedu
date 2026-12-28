@@ -10,7 +10,7 @@ import type { Props } from '../ui/nav';
 import { C } from '../ui/theme';
 
 const count = (n: number) => `${n} ${n === 1 ? 'entry' : 'entries'}`;
-const BUSY = { signin: 'Looking in your Google Drive', backup: 'Backing up', restore: 'Bringing your data back', photos: 'Bringing your photos back' };
+const BUSY = { signin: 'Looking in your Google Drive', backup: 'Backing up', restore: 'Bringing your data back', photos: 'Bringing your photos back', copy: 'Saving your Excel copy' };
 export function Backup({ navigation, route }: Props<'Backup'>) {
   const b = useBackup(); const d = useData(); const fresh = !!route.params?.fresh && !d.house.ready; const hasData = d.entries.length > 0 || d.posts.length > 0;
   const bring = async (f: Found) => { if (await restore(f)) navigation.reset({ index: 0, routes: [{ name: 'Tabs' }] }); };

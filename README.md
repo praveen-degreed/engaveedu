@@ -21,6 +21,7 @@ The pictures show a made-up house.
 ## What it does
 **Money**
 - Record a **payment** (money you paid), a **bill** (money you now owe) or a **return** (material sent back).
+- See what was changed on an entry and when, such as ₹20,000 to ₹25,000. Deleting asks first, then removes the entry and its history for good.
 - Set a budget and see how much is used and how much is still to pay.
 - 21 building categories, such as Labour, Steel, Cement, Bricks and Tiles. Add or rename your own.
 - Add photos of bills or receipts. They are always optional.
@@ -40,6 +41,7 @@ The pictures show a made-up house.
 
 **Backup**
 - Turn on Google Drive backup to save your entries, photos and an Excel copy in your own Drive. On a new phone, sign in and restore.
+- Save a dated Excel copy in Drive whenever you want one. Later backups do not change it.
 - The app can only see the files it made itself, not the rest of your Drive.
 
 ## Install or update the app

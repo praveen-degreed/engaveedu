@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Alert } from 'react-native';
 import { rupees, when } from '../data/format';
 import { totalSpent } from '../data/ledger';
 import { getData, saveHouse, useData } from '../data/store';
@@ -6,7 +7,7 @@ import * as excel from '../excel';
 import { Btn, Card, Field, Head, KV, Page, Row, Sub } from '../ui/kit';
 import { useLeaveGuard } from '../ui/leave';
 import type { Props } from '../ui/nav';
-import { statusLine, useBackup } from '../backup/manager';
+import { getBackup, PROBLEM, saveExcelCopy, statusLine, useBackup } from '../backup/manager';
 import { showError } from './parts/people/bits';
 import { XLSX, fileName, letScreenDraw, readLastSave, share, writeLastSave, writeTemp } from './parts/people/files';
 import { readNumber } from './parts/people/people';
@@ -28,6 +29,13 @@ export function Settings({ navigation }: Props<'Settings'>) {
       await share(await writeTemp(file, excel.writeWorkbook(now)), XLSX, file); await writeLastSave(x); setLast(x);
     } catch (e) { showError('Could not save the Excel', e); } finally { setMaking(false); }
   };
+  const [copying, setCopying] = useState(false);
+  const driveCopy = async () => {
+    if (!b.on) return navigation.navigate('Backup');
+    setCopying(true); await letScreenDraw(); const saved = await saveExcelCopy(); setCopying(false);
+    if (saved) Alert.alert('Excel saved in Drive', `${saved}\n\nIt is in the folder "Excel copies". Later changes in the app do not touch it.`);
+    else Alert.alert('Not saved', getBackup().found.length ? 'First choose which backup to use, in Google Drive backup.' : getBackup().problem ? PROBLEM[getBackup().problem as keyof typeof PROBLEM] : 'A backup is running. Try again in a moment.');
+  };
   return <Page title="Settings" onBack={navigation.goBack}>
     <Head title="Your house" /><Card style={{ gap: 14 }}>
       <Field label="House name" value={name} onChangeText={setName} error={tried && !name.trim() ? 'Type a name for the house.' : undefined} />
@@ -37,6 +45,7 @@ export function Settings({ navigation }: Props<'Settings'>) {
     <Head title="Excel copy" /><Card style={{ gap: 12 }}>
       <Row icon="sheet" title={file} sub={`${d.entries.length} ${d.entries.length === 1 ? 'entry' : 'entries'} · ${rupees(totalSpent(d))}`} last />
       <Btn title="Save my Excel" kind="soft" busy={making} onPress={saveExcel} />
+      <Btn title="Save a dated copy in Drive" kind="soft" busy={copying} onPress={driveCopy} />
       <Btn title="Choose what to export" kind="soft" onPress={() => navigation.navigate('Export')} />
       <Sub>{last ? `Last shared ${when(last.at)}, with ${last.entries} ${last.entries === 1 ? 'entry' : 'entries'}.` : 'Send your entries as an Excel file to anyone.'}</Sub></Card>
     <Head title="More" /><Card pad={0} style={{ paddingHorizontal: 14 }}><KV k="Categories" v={String(d.categories.length)} onPress={() => navigation.navigate('Categories')} /><KV k="Load Excel" v="Add rows from a file" onPress={() => navigation.navigate('ImportExcel')} last /></Card>
