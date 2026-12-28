@@ -111,7 +111,7 @@ export const lineInfo = (l: Line) => [l.category, l.how].filter(Boolean).join(' 
 export const escapeHtml = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 /** A4 page look, shared with the export list. */
 export const STATEMENT_CSS = `
-@page{size:A4;margin:14mm}*{box-sizing:border-box}body{margin:0;font:11pt/1.4 Figtree,"Noto Sans","Noto Sans Tamil",sans-serif;color:#0B1533;-webkit-print-color-adjust:exact;font-variant-numeric:tabular-nums}
+@page{size:A4;margin:14mm}*{box-sizing:border-box}body{margin:0;font:11pt/1.4 "Noto Sans","Noto Sans Tamil",sans-serif;color:#0B1533;-webkit-print-color-adjust:exact;font-variant-numeric:tabular-nums}
 h1{font-size:19pt;margin:0 0 2pt;overflow-wrap:anywhere}p{margin:0;color:#5A6788}table{width:100%;border-collapse:collapse;margin-top:12pt;table-layout:fixed}thead{display:table-header-group}
 tr,tbody{page-break-inside:avoid;break-inside:avoid}th{background:#0F2350;color:#fff;text-align:left;font-size:9.5pt;padding:6pt}td{padding:6pt;vertical-align:top;overflow-wrap:anywhere}.first td{border-top:1px solid #C3D0EA}
 small{display:block;color:#5A6788;font-size:9pt}.n{text-align:right;white-space:nowrap}.run,.bill .n,.return .n{color:#5A6788}.day td{font-weight:700;background:#F3F6FC}

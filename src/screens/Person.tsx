@@ -1,24 +1,46 @@
-import React, { useState } from 'react';
-import { Alert, Linking, Pressable, View } from 'react-native';
-import { dateLong, rupees } from '../data/format';
+import React, { useMemo, useState } from 'react';
+import { Alert, FlatList, Image, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { rupees } from '../data/format';
 import { ledger } from '../data/ledger';
+import { photoUri } from '../data/photos';
 import { deletePerson, useData } from '../data/store';
-import type { EntryKind } from '../data/types';
-import { Pic } from '../icons/Icon';
-import { categoryIcon } from '../icons/names';
-import { Bar, Btn, Card, Empty, Head, Hero, HeroScroll, IconBtn, Page, Row, Sub, T } from '../ui/kit';
+import type { Entry, EntryKind } from '../data/types';
+import { Line } from '../icons/Icon';
+import { Avatar, Bar, Btn, Chips, Empty, IconBtn, Menu, Page, Sub, T } from '../ui/kit';
 import type { Props } from '../ui/nav';
 import { C } from '../ui/theme';
-import { Quick, showError } from './parts/people/bits';
+import { dayLabel } from './parts/money/util';
+import { showError } from './parts/people/bits';
 import { describePerson } from './parts/people/people';
-import { paidFor } from './parts/people/statement';
+import { categoryOf, paidFor } from './parts/people/statement';
 
-const FIRST = 40;
+/** What was given is on the right, what they asked for is on the left, like a chat. */
+const Bubble = React.memo(function Bubble({ e, showCategory, onOpen }: { e: Entry; showCategory: boolean; onOpen: (id: string) => void }) {
+  const bill = e.kind === 'bill'; const what = e.description || e.category || 'Payment';
+  const state = bill ? 'Bill' : e.kind === 'return' ? 'Returned' : e.method ? `Paid by ${e.method}` : 'Paid'; const color = bill ? C.warn : C.ok;
+  return <Pressable onPress={() => onOpen(e.id)} accessibilityRole="button" accessibilityLabel={`${what}, ${rupees(e.amount)}, ${state}`} style={({ pressed }) => [s.bubble, bill ? s.theirs : s.mine, pressed && { opacity: 0.7 }]}>
+    <Sub numberOfLines={2}>{what}</Sub><T w="semi" size={22}>{rupees(e.amount)}</T>
+    <View style={s.state}><Line name={bill ? 'list' : 'tick'} size={15} color={color} /><T size={13} color={color} style={{ flexShrink: 1 }}>{state}{showCategory && e.category && e.category !== what ? ` · ${e.category}` : ''}</T></View>
+    {!!e.note && <T size={13} style={{ marginTop: 4 }} numberOfLines={3}>{e.note}</T>}
+    {e.photos.length > 0 && <View style={{ flexDirection: 'row', gap: 6, marginTop: 6 }}>{e.photos.slice(0, 3).map((p) => <Image key={p} source={{ uri: photoUri(p) }} style={s.thumb} resizeMethod="resize" />)}</View>}
+  </Pressable>;
+});
+
+type Item = { id: string; day?: string; entry?: Entry };
 export function Person({ navigation, route }: Props<'Person'>) {
-  const d = useData(); const p = d.people.find((x) => x.id === route.params.id); const [all, setAll] = useState(false); const [busy, setBusy] = useState(false);
+  const i = useSafeAreaInsets(); const d = useData(); const p = d.people.find((x) => x.id === route.params.id); const [cat, setCat] = useState(''); const [menu, setMenu] = useState(false); const [busy, setBusy] = useState(false);
+  const mine = useMemo(() => d.entries.filter((e) => e.personId === route.params.id), [d.entries, route.params.id]);
+  const kinds = useMemo(() => paidFor(mine), [mine]); const only = kinds.some((k) => k.name === cat) ? cat : '';
+  // The list is drawn from the bottom, so the newest comes first here and each day's name after its entries.
+  const items = useMemo(() => {
+    const out: Item[] = []; const list = only ? mine.filter((e) => categoryOf(e) === only) : mine;
+    list.forEach((e, n) => { out.push({ id: e.id, entry: e }); if (list[n + 1]?.date !== e.date) out.push({ id: `day ${e.date}`, day: e.date }); });
+    return out;
+  }, [mine, only]);
+  const open = React.useCallback((id: string) => navigation.navigate('Entry', { id }), [navigation]);
   if (!p) return <Page title="Person" onBack={navigation.goBack}><Empty icon="people" title="Not found" text="This person was deleted. Go back to see the others." /></Page>;
-  const l = ledger(d, p); const mine = d.entries.filter((e) => e.personId === p.id); const about = describePerson(p, d.entries);
-  const kinds = paidFor(mine);
+  const l = ledger(d, p); const about = describePerson(p, d.entries); const agreed = p.deal?.agreed ?? 0;
   const add = (kind: EntryKind) => navigation.navigate('AddEntry', { personId: p.id, kind });
   const call = () => Linking.openURL(`tel:${p.phone.replace(/[^\d+]/g, '')}`).catch(() => Alert.alert('Could not open the phone', `Call ${p.phone} from your phone app.`));
   const remove = () => {
@@ -28,25 +50,24 @@ export function Person({ navigation, route }: Props<'Person'>) {
       try { if (await deletePerson(p.id)) navigation.goBack(); else { setBusy(false); Alert.alert('Not deleted', 'An entry uses this name now. Change that entry first.'); } } catch (e) { setBusy(false); showError('Could not delete', e); }
     } }]);
   };
-  const list = all ? mine : mine.slice(0, FIRST);
-  return <HeroScroll bottom={48}>
-    <Hero>
-      <View style={{ flexDirection: 'row', alignItems: 'center', marginHorizontal: -10 }}><IconBtn name="back" label="Back" color="#fff" onPress={navigation.goBack} /><View style={{ flex: 1 }}><T w="bold" size={20} color="#fff" numberOfLines={1}>{p.name}</T><Sub color={C.onNavy} numberOfLines={1}>{about.text}</Sub></View>
-        {!!p.phone && <IconBtn name="call" label={`Call ${p.name}`} color="#fff" onPress={call} />}</View>
-      <Sub color={C.onNavy} style={{ marginTop: 12 }}>{l.due > 0 ? 'Still to pay' : 'Paid so far'}</Sub><T w="bold" size={36} color="#fff" numberOfLines={1} adjustsFontSizeToFit>{rupees(l.due > 0 ? l.due : l.paid)}</T>
-      {l.billed > 0 && <View style={{ marginTop: 10, gap: 6 }}>{!!p.deal && p.deal.agreed > 0 && <Bar dark value={l.paid} of={l.billed} />}
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Sub color={C.onNavy}>{l.against === l.paid ? `Paid ${rupees(l.paid)}` : `Paid after the bill ${rupees(l.against)}`}</Sub><Sub color={C.onNavy}>{p.deal && p.deal.agreed > 0 ? (l.billed === p.deal.agreed ? `Agreed ${rupees(p.deal.agreed)}` : `Agreed and billed ${rupees(l.billed)}`) : `Billed ${rupees(l.billed)}`}</Sub></View></View>}
-    </Hero>
-    <View style={{ marginTop: -34, paddingHorizontal: 16, gap: 14 }}>
-      <Quick items={[{ icon: 'wallet', label: 'Pay', onPress: () => add('payment') }, { icon: 'bill', label: 'Add bill', onPress: () => add('bill') }, ...(p.kind === 'material' ? [{ icon: 'truck' as const, label: 'Return', onPress: () => add('return') }] : [])]} />
-      <Pressable onPress={() => navigation.navigate('Statement', { personId: p.id })} accessibilityRole="button" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 22, backgroundColor: C.blue, opacity: pressed ? 0.8 : 1 })}>
-        <Pic name="invite" size={46} /><View style={{ flex: 1 }}><T w="bold" size={17} color="#fff">Send statement</T><T size={13} color="#E5EEFF">Every payment, day by day, as a picture or PDF</T></View></Pressable>
-      {kinds.length > 1 && <><Head title="What the money was for" right="Tap to see each" /><Card pad={0} style={{ paddingHorizontal: 14 }}>{kinds.map((c, i) => <Row key={c.name} icon={categoryIcon(c.name)} title={c.name} sub={`${c.count} ${c.count === 1 ? 'payment' : 'payments'}`} value={rupees(c.paid)} last={i === kinds.length - 1} onPress={() => navigation.navigate('Statement', { personId: p.id, only: [c.name] })} />)}</Card></>}
-      <Head title="History" right={`${mine.length} ${mine.length === 1 ? 'entry' : 'entries'}`} />
-      {mine.length ? <Card pad={0} style={{ paddingHorizontal: 14 }}>{list.map((e, i) => <Row key={e.id} icon={categoryIcon(e.category)} title={e.description || e.category || 'Payment'} sub={[dateLong(e.date), e.description && e.category !== e.description ? e.category : '', e.method, e.photos.length ? `${e.photos.length} ${e.photos.length === 1 ? 'photo' : 'photos'}` : ''].filter(Boolean).join(' · ')}
-        value={rupees(e.kind === 'return' ? -e.amount : e.amount)} tag={e.kind === 'bill' ? { tone: 'warn', text: 'Bill' } : e.kind === 'return' ? { tone: 'ok', text: 'Return' } : undefined} last={i === list.length - 1} onPress={() => navigation.navigate('Entry', { id: e.id })} />)}</Card>
-        : <Card><Sub>Nothing yet. Tap Pay or Add bill to start.</Sub></Card>}
-      {list.length < mine.length && <Btn kind="soft" title={`Show all ${mine.length}`} onPress={() => setAll(true)} />}
-      <View style={{ flexDirection: 'row', gap: 12, marginTop: 6 }}><Btn kind="danger" title="Delete" busy={busy} onPress={remove} style={{ flex: 1 }} /><Btn kind="soft" title="Edit" onPress={() => navigation.navigate('EditPerson', { id: p.id })} style={{ flex: 1 }} /></View>
-    </View></HeroScroll>;
+  const paid = only ? kinds.find((k) => k.name === only)!.paid : l.paid;
+  return <View style={{ flex: 1, backgroundColor: C.ground, paddingTop: i.top + 8 }}>
+    <View style={s.top}><IconBtn name="back" label="Back" onPress={navigation.goBack} /><Avatar name={p.name} /><View style={{ flex: 1, minWidth: 0 }}><T w="semi" size={18} numberOfLines={1} accessibilityRole="header">{p.name}</T><Sub numberOfLines={1}>{about.text}</Sub></View>
+      {!!p.phone && <IconBtn name="call" label={`Call ${p.name}`} color={C.blue} onPress={call} />}<IconBtn name="more" label="More" onPress={() => setMenu(true)} /></View>
+    <View style={s.sums}><View style={{ flexDirection: 'row', gap: 12 }}><View style={{ flex: 1 }}><Sub color={C.onNavy} numberOfLines={1}>{only ? `Paid for ${only}` : 'Paid so far'}</Sub><T w="semi" size={19} color="#fff" numberOfLines={1} adjustsFontSizeToFit>{rupees(paid)}</T></View><View style={{ flex: 1 }}><Sub color={C.onNavy}>To pay</Sub><T w="semi" size={19} color={l.due > 0 ? '#FFD98A' : '#fff'} numberOfLines={1} adjustsFontSizeToFit>{rupees(l.due)}</T></View></View>
+      {agreed > 0 && <><Bar dark value={l.against} of={l.billed} /><Sub color={C.onNavy}>{l.billed === agreed ? `Agreed ${rupees(agreed)}` : `Agreed ${rupees(agreed)}, with bills ${rupees(l.billed)}`}</Sub></>}</View>
+    {kinds.length > 1 && <View style={{ paddingLeft: 16, paddingTop: 12 }}><Chips value={only} onChange={setCat} options={[{ value: '', label: 'All' }, ...kinds.map((k) => ({ value: k.name, label: k.name }))]} /></View>}
+    {/* turned over: "end" is the top, so a short history starts under the totals */}
+    <FlatList data={items} inverted keyExtractor={(x) => x.id} style={{ flex: 1 }} contentContainerStyle={s.list} initialNumToRender={16} windowSize={9}
+      renderItem={({ item }) => (item.entry ? <Bubble e={item.entry} showCategory={!only && kinds.length > 1} onOpen={open} /> : <Sub size={12} style={s.day}>{dayLabel(item.day!)}</Sub>)}
+      ListEmptyComponent={<View style={s.turn}><Empty icon="wallet" title="Nothing yet" text={`Payments to ${p.name} and bills from them show here.`} /></View>} />
+    <View style={[s.foot, { paddingBottom: i.bottom + 14 }]}><Btn title="Send statement" kind="soft" onPress={() => navigation.navigate('Statement', { personId: p.id, ...(only && { only: [only] }) })} style={{ flex: 1 }} /><Btn title={l.due > 0 && mine.some((e) => e.kind === 'bill') ? 'Mark as paid' : 'Add payment'} busy={busy} onPress={() => (l.due > 0 && mine.some((e) => e.kind === 'bill') ? navigation.navigate('AddEntry', { personId: p.id, settle: true }) : add('payment'))} style={{ flex: 1 }} /></View>
+    <Menu open={menu} onClose={() => setMenu(false)} title={p.name} items={[{ icon: 'wallet', title: 'Add a payment', onPress: () => add('payment') }, { icon: 'bill', title: 'Add a bill', sub: 'Money you owe them', onPress: () => add('bill') }, { icon: 'truck', title: 'Add a return', sub: 'Material you sent back', onPress: () => add('return') }, { icon: 'people', title: 'Edit', sub: 'Name, phone, work and agreed price', onPress: () => navigation.navigate('EditPerson', { id: p.id }) }, { icon: 'other', title: 'Delete', onPress: remove }]} />
+  </View>;
 }
+const s = StyleSheet.create({
+  top: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingBottom: 10 }, sums: { marginHorizontal: 16, backgroundColor: C.navy, borderRadius: 22, paddingHorizontal: 18, paddingVertical: 13, gap: 8 },
+  list: { flexGrow: 1, justifyContent: 'flex-end', paddingHorizontal: 16, paddingVertical: 10 }, turn: { transform: [{ scaleY: -1 }] }, day: { textAlign: 'center', marginTop: 12, marginBottom: 6 },
+  bubble: { maxWidth: '82%', minWidth: 190, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 11, marginBottom: 8 }, mine: { alignSelf: 'flex-end', backgroundColor: '#D9E7FF', borderBottomRightRadius: 6 }, theirs: { alignSelf: 'flex-start', backgroundColor: '#fff', borderBottomLeftRadius: 6 },
+  state: { flexDirection: 'row', alignItems: 'center', gap: 5 }, thumb: { width: 64, height: 64, borderRadius: 12, backgroundColor: C.soft }, foot: { flexDirection: 'row', gap: 12, paddingHorizontal: 16, paddingTop: 10 },
+});

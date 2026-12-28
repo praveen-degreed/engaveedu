@@ -16,8 +16,8 @@ let tok = 'good'; after(() => servers.forEach((x) => { x.closeAllConnections(); 
 const names = () => [...s.files.values()].map((f: { name: string }) => f.name).sort();
 const save = async (data: AppData, link: Link | null, photos = phone()) => { let kept = link; const r = await backup(drive, { data, link, photos, excel: () => new Uint8Array([1, 2]), remember: async (l) => { kept = l; }, now: '2026-12-28T10:00:00Z' }).catch((e) => { throw Object.assign(e, { kept }); }); assert.deepEqual(kept, r); return r; };
 
-test('a backup comes back exactly the same on a new phone, photos included', async () => {
-  const d = make([entry('1', ['a.jpg', 'b.png']), entry('2')]); await save(d, null, phone(['a.jpg', 'b.png']));
+test('a backup comes back exactly the same on a new phone, photos and stages included', async () => {
+  const d = make([{ ...entry('1', ['a.jpg', 'b.png']), stageId: 'roof' }, entry('2')]); d.house = { ...d.house, stages: [{ id: 'roof', name: 'Roof', from: '2026-12-07' }], stage: 'roof' }; await save(d, null, phone(['a.jpg', 'b.png']));
   assert.deepEqual(names(), ['EngaVeedu Marutham', 'EngaVeedu data (do not edit).json', 'Marutham.xlsx', 'Photos', 'a.jpg', 'b.png']);
   const [f] = await findBackups(drive); assert.equal(f.house, 'Marutham'); assert.equal(f.entries, 2);
   const back = await readBackup(drive, f); assert.deepEqual(back, d); const p = phone(); assert.equal(await fetchPhotos(drive, f.folder, back, p), 0); assert.equal(new TextDecoder().decode(p.m.get('b.png')), 'photo b.png');

@@ -44,7 +44,7 @@ export function Export({ navigation, route }: Props<'Export'>) {
     {wrong && <T size={14} color={C.bad} accessibilityLiveRegion="polite">The From date is after the To date. Change one of them.</T>}
     <Card pad={0} style={{ paddingHorizontal: 14 }}><KV k="Person" v={who?.name ?? 'Everyone'} onPress={() => setPeople(true)} last /></Card>
     {kinds.length > 1 && <><Head title="Categories" right={cats.length ? `${cats.length} chosen` : undefined} /><MultiChips all="Everything" value={cats} options={kinds} onChange={setPicked} /></>}
-    <Head title="Paid by" /><Chips value={way} onChange={setWay} options={WAYS} />
+    <Head title="Bills or payment method" /><Chips value={way} onChange={setWay} options={WAYS} />
     {!!start.q && <Field label="Search words" value={q} onChangeText={setQ} autoCorrect={false} />}
     <Card pad={0} style={{ paddingHorizontal: 14 }}><Toggle label="Include my notes" text={notes ? 'Anyone you send this to can read your notes' : 'Off, because your notes are private'} value={notes} onChange={setNotes} last /></Card>
     <Head title={list.length === 1 ? '1 entry chosen' : `${list.length} entries chosen`} right={`Paid ${rupees(t.payment)}`} />

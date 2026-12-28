@@ -10,6 +10,8 @@ export const rupeesShort = (n: number) => (n >= 1e7 ? `₹${(n / 1e7).toFixed(1)
 export const dateLong = (d: string) => { const [y, m, x] = d.split('-').map(Number); return `${x} ${MON[m - 1]} ${y}`; };
 export const dateShort = (d: string) => { const [, m, x] = d.split('-').map(Number); return `${x} ${MON[m - 1]}`; };
 export const monthName = (k: string) => MON[Number(k.slice(5, 7)) - 1];
+/** "2026-12" as December 2026. */
+export const monthLong = (k: string) => `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][Number(k.slice(5, 7)) - 1]} ${k.slice(0, 4)}`;
 export const isoDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const today = () => isoDate(new Date());
 /** A moment in local time: 28 Dec 2026, 4:05 pm. */
