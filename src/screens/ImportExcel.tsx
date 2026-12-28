@@ -5,6 +5,7 @@ import { BackHandler, Pressable, View } from 'react-native';
 import { dateLong, rupees } from '../data/format';
 import { getData, importAll, saveHouse, useData } from '../data/store';
 import * as excel from '../excel';
+import { hasReceived, takeReceived } from '../excel/received';
 import type { FieldKey, ImportResult, Problem, SheetInfo } from '../excel/api';
 import { Line, Pic } from '../icons/Icon';
 import type { PicName } from '../icons/names';
@@ -21,7 +22,7 @@ const letter = (i: number): string => (i >= 26 ? letter(Math.floor(i / 26) - 1) 
 const many = (n: number, one: string, more = `${one}s`) => `${n} ${n === 1 ? one : more}`;
 const SHOW = 30;
 
-export function ImportExcel({ navigation }: Props<'ImportExcel'>) {
+export function ImportExcel({ navigation, route }: Props<'ImportExcel'>) {
   const d = useData(); const [busy, setBusy] = useState(''); const [step, setStep] = useState<'start' | 'match' | 'check' | 'done'>('start');
   const [file, setFile] = useState<{ name: string; bytes: Uint8Array; sheets: SheetInfo[] } | null>(null); const [sheet, setSheet] = useState<SheetInfo | null>(null);
   const [map, setMap] = useState<SheetInfo['mapping']>({}); const [pick, setPick] = useState<FieldKey | 'sheet' | null>(null);
@@ -36,12 +37,16 @@ export function ImportExcel({ navigation }: Props<'ImportExcel'>) {
     // Some phones report an Excel file as a plain unknown file, so that type is allowed too and the content is checked.
     try { r = await DocumentPicker.getDocumentAsync({ type: [XLSX, 'application/vnd.ms-excel', 'application/octet-stream'], copyToCacheDirectory: true }); } catch (e) { return showError('Could not open your files', e); }
     if (r.canceled) return; const a = r.assets[0];
-    await work('Reading your Excel', 'Could not read this file', async () => {
-      const bytes = await new File(a.uri).bytes(); const sheets = excel.readWorkbook(bytes);
-      if (!sheets.some((x) => x.columns.length)) throw new Error('This Excel has no rows. Choose another file.');
-      setFile({ name: a.name, bytes, sheets }); setSheet(sheets[0]); setMap(sheets[0].mapping); setStep('match');
-    });
+    await read(async () => ({ name: a.name, bytes: await new File(a.uri).bytes() }));
   };
+  const read = (get: () => Promise<{ name: string; bytes: Uint8Array }>) => work('Reading your Excel', 'Could not read this file', async () => {
+    const { name, bytes } = await get(); const sheets = excel.readWorkbook(bytes);
+    if (!sheets.some((x) => x.columns.length)) throw new Error('This Excel has no rows. Choose another file.');
+    setFile({ name, bytes, sheets }); setSheet(sheets[0]); setMap(sheets[0].mapping); setStep('match');
+  });
+  // A file sent from another app opens by itself. While rows are being saved it waits.
+  const sent = route.params?.sent;
+  useEffect(() => { if (!busy && hasReceived()) void read(takeReceived); }, [sent, busy]);
   const template = () => work('Making the template', 'Could not make the template', async () => share(await writeTemp('EngaVeedu template.xlsx', excel.writeTemplate(getData().categories)), XLSX, 'Excel template'));
   const check = () => work('Checking your rows', 'Could not check the rows', async () => { setResult(excel.buildImport(file!.bytes, sheet!.name, map, getData())); setSkipSame(true); setStep('check'); });
   const save = () => work('Saving your rows', 'Nothing was loaded', async () => { const n = load!.entries.length; await importAll(load!); setLoaded(n); setStep('done'); });
@@ -91,6 +96,8 @@ export function ImportExcel({ navigation }: Props<'ImportExcel'>) {
 
   return <Page title="Load Excel" onBack={back} footer={<Btn title="Choose Excel file" onPress={choose} style={{ flex: 1 }} />}>
     <Card pad={0} style={{ paddingHorizontal: 14 }}><Row icon="sheet" title="1. Choose your Excel" sub="Any sheet with dates and amounts" /><Row icon="bill" title="2. Match the columns" sub="We guess them, you can change them" /><Row icon="check" title="3. Check, then load" sub="Nothing is saved before you say so" last /></Card>
+    <Head title="Is it a Google Sheet?" />
+    <Card style={{ gap: 6 }}><T w="semi">Send it from Google Sheets</T><Sub>Google Drive does not let other apps open a Google Sheet. Open it in the Google Sheets app, tap the three dots, Share & export, Send a copy, Excel, then choose EngaVeedu.</Sub></Card>
     <Head title="No Excel yet?" />
     <Card style={{ gap: 12 }}><T w="semi">Use our template</T><Sub>Fill one row for each payment on a phone or computer, then load it here. Lists to pick from are built in. The two yellow sample rows are never loaded.</Sub><Btn kind="soft" title="Get the template" onPress={template} /></Card>
   </Page>;
