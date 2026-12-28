@@ -4,7 +4,7 @@ import { after, beforeEach, test } from 'node:test';
 import { fakeDrive as makeFake } from '../../tools/fake-drive.mjs';
 import type { AppData, Entry } from '../data/types';
 import { Drive, DriveError } from './drive';
-import { BadBackup, backup, fetchPhotos, findBackups, hashOf, OtherBackup, readBackup, saveCopy, type Link, type PhotoFiles } from './sync';
+import { BadBackup, backup, fetchPhotos, findBackups, hashOf, isSaved, OtherBackup, readBackup, saveCopy, type Link, type PhotoFiles } from './sync';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const fakeDrive = makeFake as () => any;
 const entry = (id: string, photos: string[] = []): Entry => ({ id, kind: 'payment', date: '2026-12-28', description: 'கம்பி & "rods"', category: 'Steel', amount: 10, method: 'GPay', personId: null, note: 'n', photos, createdAt: '', updatedAt: '' });
@@ -18,7 +18,7 @@ const save = async (data: AppData, link: Link | null, photos = phone()) => { let
 
 test('a backup comes back exactly the same on a new phone, photos and stages included', async () => {
   const d = make([{ ...entry('1', ['a.jpg', 'b.png']), stageId: 'roof' }, entry('2')]); d.house = { ...d.house, stages: [{ id: 'roof', name: 'Roof', from: '2026-12-07' }], stage: 'roof' }; await save(d, null, phone(['a.jpg', 'b.png']));
-  assert.deepEqual(names(), ['EngaVeedu Marutham', 'EngaVeedu data (do not edit).json', 'Marutham.xlsx', 'Photos', 'a.jpg', 'b.png']);
+  assert.deepEqual(names(), ['EngaVeedu', 'EngaVeedu data (do not edit).json', 'Marutham', 'Marutham.xlsx', 'Photos', 'a.jpg', 'b.png']);
   const [f] = await findBackups(drive); assert.equal(f.house, 'Marutham'); assert.equal(f.entries, 2);
   const back = await readBackup(drive, f); assert.deepEqual(back, d); const p = phone(); assert.equal(await fetchPhotos(drive, f.folder, back, p), 0); assert.equal(new TextDecoder().decode(p.m.get('b.png')), 'photo b.png');
 });
@@ -62,4 +62,25 @@ test('a damaged or newer backup is refused', async () => {
 test('many photos are listed over several pages, a missing one is counted, and a long Tamil name fits', async () => {
   s.page = 2; const p = phone(['1.jpg', '2.jpg', '3.jpg', '4.jpg', '5.jpg']); const d = make([entry('1', ['1.jpg', '2.jpg', '3.jpg', '4.jpg', '5.jpg', 'lost.jpg'])], 'எங்கள் வீடு '.repeat(12)); const l = await save(d, null, p); const n = s.files.size; await save(d, l, p); assert.equal(s.files.size, n);
   const q = phone(); assert.equal(await fetchPhotos(drive, l.folder, d, q), 1); assert.equal(q.m.size, 5); const [f] = await findBackups(drive); assert.ok(Buffer.byteLength(f.house) <= 100);
+});
+const at = (id: string) => { const f = s.files.get(id); return `${s.files.get(f.parents[0])?.name ?? f.parents[0]}/${f.name}`; };
+test('each house has its own folder inside one EngaVeedu folder, also when the names are the same', async () => {
+  const a = await save(make([entry('1')]), null); const b = await save(make([entry('2')]), null); const c = await save(make([entry('3')], 'Second'), null);
+  assert.deepEqual([a, b, c].map((l) => at(l.folder)), ['EngaVeedu/Marutham', 'EngaVeedu/Marutham (2)', 'EngaVeedu/Second']); assert.equal((await findBackups(drive)).length, 3);
+  await save(make([entry('2'), entry('4')]), b); const list = await findBackups(drive); assert.equal((await readBackup(drive, list.find((f) => f.folder === a.folder)!)).entries[0].id, '1'); assert.equal(at(b.folder), 'EngaVeedu/Marutham (2)');
+});
+test('the folder made by 2.0 is moved inside once, with its photos, and nothing is sent twice', async () => {
+  const p = phone(['a.jpg']); const d = make([entry('1', ['a.jpg'])]); const { name: _, ...old } = await save(d, null, p); const f = s.files.get(old.folder); f.parents = ['root']; f.name = 'EngaVeedu Marutham'; const n = s.files.size;
+  assert.equal(isSaved(old, d), false); const l = await save(d, old, p); assert.equal(l.folder, old.folder); assert.equal(at(l.folder), 'EngaVeedu/Marutham'); assert.equal(s.files.size, n); assert.equal(isSaved(l, d), true);
+  f.parents = ['mine']; f.name = 'My own name'; await save(make([entry('1', ['a.jpg']), entry('2')]), l, p); assert.equal(at(l.folder), 'mine/My own name'); // where the person put it later is respected
+});
+test('a refused move does not stop the backup, no internet does', async () => {
+  const { name: _, ...old } = await save(make([entry('1')]), null); s.fail = (m: string, p: string) => (m === 'PATCH' && p.startsWith('/drive/') ? { status: 403 } : null);
+  const d = make([entry('1'), entry('2')]); const l = await save(d, old); assert.equal(isSaved(l, d), true); assert.equal((await findBackups(drive))[0].entries, 2);
+  s.fail = (m: string, p: string) => (m === 'PATCH' && p.startsWith('/drive/') ? { status: 503 } : null); await assert.rejects(save(d, { ...l, name: undefined }), (e: DriveError) => e.problem === 'busy');
+});
+test('a new house name renames its folder', async () => { const l = await save(make([entry('1')]), null); const n = await save(make([entry('1')], 'Green'), l); assert.equal(n.folder, l.folder); assert.equal(at(n.folder), 'EngaVeedu/Green'); });
+test('a house put in the bin is gone from the list, the others stay, and doing it twice is fine', async () => {
+  const a = await save(make([entry('1')]), null); const b = await save(make([entry('2')], 'Second'), null); await drive.bin(a.folder); await drive.bin(a.folder); await drive.bin('never');
+  assert.deepEqual((await findBackups(drive)).map((f) => f.folder), [b.folder]);
 });

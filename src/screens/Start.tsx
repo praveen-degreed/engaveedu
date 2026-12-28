@@ -5,7 +5,7 @@ import * as Sharing from 'expo-sharing';
 import React, { useEffect, useRef, useState } from 'react';
 import { Alert, BackHandler, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { getData, saveHouse, useData } from '../data/store';
+import { addHouse, EMPTY, getData, saveHouse, switchHouse, useData } from '../data/store';
 import { writeTemplate } from '../excel';
 import { HouseArt, Line, Pic } from '../icons/Icon';
 import type { PicName } from '../icons/names';
@@ -15,10 +15,12 @@ import { C } from '../ui/theme';
 import { cleanName, parseNumber, saveFailed } from './parts/money/util';
 
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-export function Start({ navigation }: Props<'Start'>) {
+export function Start({ navigation, route }: Props<'Start'>) {
+  /** One more house: it is made only when its name is given, so leaving this page changes nothing. */
+  const [adding, setAdding] = useState(!!route.params?.add);
   const front = useIsFocused(); const { house } = useData(); const i = useSafeAreaInsets(); const { width } = useWindowDimensions();
   const [step, setStep] = useState<'name' | 'choose'>('name');
-  const [name, setName] = useState(house.name); const [budget, setBudget] = useState(house.budget ? String(house.budget) : '');
+  const [name, setName] = useState(adding ? '' : house.name); const [budget, setBudget] = useState(!adding && house.budget ? String(house.budget) : '');
   const [tried, setTried] = useState(false); const [busy, setBusy] = useState(false); const [template, setTemplate] = useState(false); const lock = useRef(false);
   useEffect(() => {
     if (step !== 'choose' || template) return;
@@ -32,7 +34,7 @@ export function Start({ navigation }: Props<'Start'>) {
   const once = async (work: () => Promise<void>) => { if (lock.current) return; lock.current = true; setBusy(true); try { await work(); } finally { lock.current = false; setBusy(false); } };
   const next = () => {
     setTried(true); if (nameError || amount === null) return;
-    void once(async () => { try { await saveHouse({ name: cleanName(name), budget: amount }); setStep('choose'); } catch { saveFailed(); } });
+    void once(async () => { try { const h = { name: cleanName(name), budget: amount }; if (adding) { await switchHouse((await addHouse({ ...EMPTY, house: { ...h, ready: true } })).id); setAdding(false); } else await saveHouse(h); setStep('choose'); } catch { saveFailed(); } });
   };
   const finish = (load: boolean) => void once(async () => {
     try { await saveHouse({ ready: true }); } catch { saveFailed(); return; }
@@ -61,7 +63,7 @@ export function Start({ navigation }: Props<'Start'>) {
           <Field label="House name" value={name} onChangeText={setName} placeholder="Name of your house" maxLength={40} autoCapitalize="words" error={tried ? nameError : undefined} />
           <Field label="Budget (optional)" value={budget} onChangeText={setBudget} placeholder="₹ Add it now or later" keyboardType="decimal-pad" maxLength={16} error={tried ? budgetError : undefined} />
           <Btn title="Next" onPress={next} busy={busy} />
-          <Pressable onPress={() => navigation.navigate('Backup', { fresh: true })} accessibilityRole="button" style={s.link}><T w="semi" size={14} color={C.blue}>I already have a backup in Google Drive</T></Pressable>
+          {route.params?.add ? <Pressable onPress={navigation.goBack} accessibilityRole="button" style={s.link}><T w="semi" size={14} color={C.blue}>Cancel</T></Pressable> : <Pressable onPress={() => navigation.navigate('Backup', { fresh: true })} accessibilityRole="button" style={s.link}><T w="semi" size={14} color={C.blue}>I already have a backup in Google Drive</T></Pressable>}
         </> : <>
           {choices.map((c) => <Pressable key={c.title} disabled={busy} onPress={c.go} accessibilityRole="button" accessibilityLabel={`${c.title}. ${c.sub}`} style={({ pressed }) => [s.choice, c.main && s.main, pressed && { opacity: 0.6 }]}>
             <Pic name={c.icon} size={52} /><View style={{ flex: 1 }}><T w="semi" size={17}>{c.title}</T><Sub>{c.sub}</Sub></View><Line name="right" size={20} color={C.sub} /></Pressable>)}
