@@ -2,8 +2,8 @@ import { dateLong, dateShort, rupees } from '../../../data/format';
 import type { AppData, Entry } from '../../../data/types';
 import { STATEMENT_CSS, categoryOf, escapeHtml, paidFor, weekday } from '../people/statement';
 
-export type Way = 'all' | 'Cash' | 'GPay' | 'Bank' | 'none';
-export const WAYS: { value: Way; label: string }[] = [{ value: 'all', label: 'All' }, { value: 'Cash', label: 'Cash' }, { value: 'GPay', label: 'GPay' }, { value: 'Bank', label: 'Bank' }, { value: 'none', label: 'No method' }];
+export type Way = 'all' | 'Cash' | 'GPay' | 'Bank' | 'none' | 'bills';
+export const WAYS: { value: Way; label: string }[] = [{ value: 'all', label: 'All' }, { value: 'bills', label: 'Bills' }, { value: 'Cash', label: 'Cash' }, { value: 'GPay', label: 'GPay' }, { value: 'Bank', label: 'Bank' }, { value: 'none', label: 'No method' }];
 /** Empty parts mean "all". Dates are included on both ends. */
 export interface Filter { from: string | null; to: string | null; who: string | null; cats: string[]; way: Way; q: string }
 const namesOf = (d: AppData) => new Map(d.people.map((p) => [p.id, p.name]));
@@ -11,8 +11,9 @@ const namesOf = (d: AppData) => new Map(d.people.map((p) => [p.id, p.name]));
 /** What the search box looks in. */
 export const searchText = (e: Entry, person: string | undefined) => [e.description, person, e.category, e.note, e.amount, rupees(e.amount), dateLong(e.date)].join(' ').toLowerCase();
 export const wordsOf = (q: string) => q.toLowerCase().split(/\s+/).filter(Boolean);
-/** Only payments have a method, so choosing one leaves bills and returns out. */
-export const wayFits = (e: Entry, way: Way) => way === 'all' || (e.kind === 'payment' && e.method === (way === 'none' ? '' : way));
+/** Only payments have a method, so choosing one leaves bills and returns out. "bills" is the opposite: what is owed and sent back. */
+export const wayFits = (e: Entry, way: Way) => way === 'all' || (way === 'bills' ? e.kind !== 'payment' : e.kind === 'payment' && e.method === (way === 'none' ? '' : way));
+const WAY_TEXT: Record<Way, string> = { all: '', none: 'No payment method', bills: 'Bills and returns', Cash: 'Paid by Cash', GPay: 'Paid by GPay', Bank: 'Paid by Bank' };
 
 export function applyFilter(d: AppData, f: Filter): Entry[] {
   const names = namesOf(d); const words = wordsOf(f.q);
@@ -22,10 +23,10 @@ export function applyFilter(d: AppData, f: Filter): Entry[] {
 /** Written on the export, so a part is never taken for everything. Empty when nothing is left out. */
 export function describeFilter(d: AppData, f: Filter): string {
   return [f.who && `Paid to ${namesOf(d).get(f.who) ?? 'No name'}`, f.cats.length && `Category: ${f.cats.join(', ')}`, f.from && f.to ? `${dateLong(f.from)} to ${dateLong(f.to)}` : '',
-    f.way !== 'all' && (f.way === 'none' ? 'No payment method' : `Paid by ${f.way}`), f.q.trim() && `Search: ${f.q.trim()}`].filter(Boolean).join(' · ');
+    WAY_TEXT[f.way], f.q.trim() && `Search: ${f.q.trim()}`].filter(Boolean).join(' · ');
 }
 export function exportTitle(d: AppData, f: Filter): string {
-  return [d.house.name, f.who && namesOf(d).get(f.who), f.cats.length === 1 ? f.cats[0] : f.cats.length ? `${f.cats.length} categories` : '', f.way !== 'all' && (f.way === 'none' ? 'No method' : f.way), f.from && f.to && `${dateLong(f.from)} to ${dateLong(f.to)}`].filter(Boolean).join(' ');
+  return [d.house.name, f.who && namesOf(d).get(f.who), f.cats.length === 1 ? f.cats[0] : f.cats.length ? `${f.cats.length} categories` : '', f.way !== 'all' && (f.way === 'none' ? 'No method' : f.way === 'bills' ? 'Bills' : f.way), f.from && f.to && `${dateLong(f.from)} to ${dateLong(f.to)}`].filter(Boolean).join(' ');
 }
 /** The chosen entries with only the people they name. Notes are private, so they are left out unless asked for. */
 export function pickData(d: AppData, list: Entry[], notes: boolean): AppData {

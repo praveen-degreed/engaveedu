@@ -41,7 +41,7 @@ const rows: [string, string, string, number, Method, string, EntryKind?][] = [
 const entries: Entry[] = rows.map(([date, description, category, amount, method, who, kind = 'payment'], i) => ({
   id: `e${i}`, kind, date, description, category, amount, method, personId: people.find((p) => p.name === who)!.id, note: '', photos: [], createdAt: `${date}T09:00:00.000Z`, updatedAt: '',
 }));
-const posts = [['2026-06-12', 'Foundation started'], ['2026-09-04', 'Ground floor roof done'], ['2026-11-03', 'First floor roof done']]
+const posts = [['2026-06-12', 'Foundation started'], ['2026-08-02', 'Ground floor started'], ['2026-10-06', 'First floor started'], ['2026-12-05', 'Plastering started']]
   .map(([date, title], i) => ({ id: `s${i}`, date, title, note: '', photos: [], isStage: true, createdAt: `${date}T10:00:00.000Z` }));
 const data: AppData = { house: { name: 'Green Villa', budget: 3500000, ready: true }, people, entries, posts, categories: DEFAULT_CATEGORIES };
 const file = process.argv[2] ?? 'sample-house.xlsx';

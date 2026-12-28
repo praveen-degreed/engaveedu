@@ -45,8 +45,14 @@ export async function renameCategory(from: string, to: string) {
 }
 export async function addEntry(e: NewEntry): Promise<Entry> { const x = { ...e, id: newId(), createdAt: now(), updatedAt: now() }; await put('entries', x.id, x); set({ ...data, entries: [...data.entries, x].sort(byDate) }); return x; }
 export async function updateEntry(id: string, ch: Partial<NewEntry>) {
-  const old = data.entries.find((e) => e.id === id); if (!old) return; const x = edited(old, ch, data.people, now());
+  const old = data.entries.find((e) => e.id === id); if (!old) return; const x = edited(old, ch, data.people, now(), data.house.stages);
   await put('entries', id, x); set({ ...data, entries: data.entries.map((e) => (e.id === id ? x : e)).sort(byDate) });
+}
+/** Gives many entries a stage at once. All are saved or none are. */
+export async function setStages(to: Map<string, string>) {
+  const at = now(); const entries = data.entries.map((e) => (to.has(e.id) ? edited(e, { stageId: to.get(e.id)! }, data.people, at, data.house.stages) : e));
+  await db.withTransactionAsync(async () => { for (const e of entries) if (to.has(e.id)) await put('entries', e.id, e); });
+  set({ ...data, entries });
 }
 export async function deleteEntry(id: string) { await del('entries', id); set({ ...data, entries: data.entries.filter((e) => e.id !== id) }); }
 export async function addPerson(p: NewPerson): Promise<Person> { const x = { ...p, id: newId(), createdAt: now() }; await put('people', x.id, x); set({ ...data, people: [...data.people, x] }); return x; }

@@ -3,8 +3,8 @@ import { groupTotals } from '../../../data/ledger';
 import type { Entry, PayBasis, Person, PersonKind } from '../../../data/types';
 
 export const KINDS: { value: PersonKind; group: string; title: string; text: string; icon: PicName }[] = [
-  { value: 'work', group: 'Work', title: 'For work', text: 'Agreed price or daily labour', icon: 'labour' },
-  { value: 'material', group: 'Material suppliers', title: 'For material', text: 'Bills and returns', icon: 'bricks' },
+  { value: 'work', group: 'Workers', title: 'For work', text: 'Agreed price or daily labour', icon: 'labour' },
+  { value: 'material', group: 'Shops', title: 'For material', text: 'Bills and returns', icon: 'bricks' },
   { value: 'service', group: 'Services', title: 'One time or service', text: 'Just a payment', icon: 'truck' },
 ];
 export const BASES: { value: PayBasis; label: string; units: string; rate: string }[] = [

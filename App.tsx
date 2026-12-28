@@ -26,7 +26,10 @@ import { People } from './src/screens/People';
 import { Person } from './src/screens/Person';
 import { EditPerson } from './src/screens/EditPerson';
 import { Statement } from './src/screens/Statement';
-import { Site } from './src/screens/Site';
+import { House } from './src/screens/House';
+import { Stages } from './src/screens/Stages';
+import { Stage } from './src/screens/Stage';
+import { NoStage } from './src/screens/NoStage';
 import { AddPost } from './src/screens/AddPost';
 import { ImportExcel } from './src/screens/ImportExcel';
 import { Export } from './src/screens/Export';
@@ -38,7 +41,7 @@ Splash.preventAutoHideAsync().catch(() => {});
 const Stack = createNativeStackNavigator<Routes>();
 const Tab = createBottomTabNavigator();
 const theme = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: C.ground, primary: C.blue, text: C.ink } };
-const TABS: Record<string, LineName> = { Home: 'home', Entries: 'list', People: 'users', Site: 'site' };
+const TABS: Record<string, LineName> = { Home: 'home', Entries: 'list', People: 'users', House: 'site' };
 
 function TabBar({ state, navigation }: BottomTabBarProps) {
   const i = useSafeAreaInsets();
@@ -52,7 +55,7 @@ function TabBar({ state, navigation }: BottomTabBarProps) {
     <Pressable accessibilityRole="button" accessibilityLabel="Add entry" onPress={() => navigation.navigate('AddEntry')} style={({ pressed }) => ({ width: 64, height: 64, borderRadius: 22, marginTop: -34, marginHorizontal: 6, backgroundColor: pressed ? C.mid : C.blue, alignItems: 'center', justifyContent: 'center', elevation: 6 })}><Line name="plus" size={32} color="#fff" /></Pressable>
     {tab(2)}{tab(3)}</View>;
 }
-const Tabs = () => <Tab.Navigator screenOptions={{ headerShown: false }} tabBar={(p) => <TabBar {...p} />}><Tab.Screen name="Home" component={Home} /><Tab.Screen name="Entries" component={Entries} /><Tab.Screen name="People" component={People} /><Tab.Screen name="Site" component={Site} /></Tab.Navigator>;
+const Tabs = () => <Tab.Navigator screenOptions={{ headerShown: false }} tabBar={(p) => <TabBar {...p} />}><Tab.Screen name="Home" component={Home} /><Tab.Screen name="Entries" component={Entries} /><Tab.Screen name="People" component={People} /><Tab.Screen name="House" component={House} /></Tab.Navigator>;
 
 function Screens() {
   const { house } = useData();
@@ -61,7 +64,7 @@ function Screens() {
   return <Stack.Navigator initialRouteName={first} screenOptions={{ headerShown: false }}>
     <Stack.Screen name="Start" component={Start} /><Stack.Screen name="Tabs" component={Tabs} /><Stack.Screen name="AddEntry" component={AddEntry} /><Stack.Screen name="Entry" component={EntryDetail} />
     <Stack.Screen name="Reports" component={Reports} /><Stack.Screen name="Categories" component={Categories} /><Stack.Screen name="Person" component={Person} /><Stack.Screen name="EditPerson" component={EditPerson} />
-    <Stack.Screen name="Statement" component={Statement} /><Stack.Screen name="AddPost" component={AddPost} /><Stack.Screen name="ImportExcel" component={ImportExcel} /><Stack.Screen name="Settings" component={Settings} /><Stack.Screen name="Export" component={Export} /><Stack.Screen name="Backup" component={Backup} /></Stack.Navigator>;
+    <Stack.Screen name="Statement" component={Statement} /><Stack.Screen name="AddPost" component={AddPost} /><Stack.Screen name="Stages" component={Stages} /><Stack.Screen name="Stage" component={Stage} /><Stack.Screen name="NoStage" component={NoStage} /><Stack.Screen name="ImportExcel" component={ImportExcel} /><Stack.Screen name="Settings" component={Settings} /><Stack.Screen name="Export" component={Export} /><Stack.Screen name="Backup" component={Backup} /></Stack.Navigator>;
 }
 
 export default function App() {
