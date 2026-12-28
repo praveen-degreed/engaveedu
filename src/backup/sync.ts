@@ -1,7 +1,7 @@
 import type { AppData } from '../data/types';
-import { Drive, type DriveFile } from './drive';
+import { Drive, DriveError, type DriveFile } from './drive';
 /** What this phone remembers about its backup. sending is set just before an upload, so a crash in between is not mistaken for another phone. */
-export interface Link { folder: string; hash: string; sending: string; at: string; /** hash of the data in the Excel copy */ excel: string }
+export interface Link { folder: string; hash: string; sending: string; at: string; /** hash of the data in the Excel copy */ excel: string; /** house name the folder was last named after. Missing until 2.1: the folder is not inside the main folder yet */ name?: string }
 export interface PhotoFiles { has(name: string): boolean; read(name: string): Promise<Uint8Array<ArrayBuffer>>; write(name: string, b: Uint8Array): Promise<void> }
 export interface Found { folder: string; dataId: string; hash: string; house: string; entries: number; at: string }
 /** The backup in Drive is not the one this phone made last. Nothing was changed. */
@@ -23,23 +23,37 @@ const toFound = (folder: string, f: DriveFile): Found => ({ folder, dataId: f.id
 /** Drive allows 124 bytes for a property and its key, and Tamil letters take 3 bytes each. */
 const short = (t: string) => { let s = ''; let n = 0; for (const c of t) { n += c.codePointAt(0)! > 0x7ff ? (c.codePointAt(0)! > 0xffff ? 4 : 3) : c.codePointAt(0)! > 0x7f ? 2 : 1; if (n > 100) break; s += c; } return s; };
 
+export const houseName = (d: AppData) => d.house.name.trim() || 'My house';
+/** Nothing to do: data, Excel and folder are all as they should be. */
+export const isSaved = (l: Link | null | undefined, d: AppData) => !!l && l.excel === l.hash && l.name === houseName(d) && l.hash === hashOf(d);
 export async function findBackups(drive: Drive): Promise<Found[]> {
   const out: Found[] = [];
   for (const folder of await drive.byRole('folder')) { const f = role(await drive.inFolder(folder.id), 'data'); if (f) out.push(toFound(folder.id, f)); }
   return out.sort((a, b) => b.at.localeCompare(a.at));
+}
+/** Gives a house its folder inside the one EngaVeedu folder: a new one, or the one it has, renamed or moved there. Two houses never share a folder name. */
+async function houseFolder(drive: Drive, house: string, have?: { id: string; move: boolean }): Promise<string> {
+  const main = (await drive.byRole('main'))[0]?.id ?? (await drive.folder('EngaVeedu', 'main'));
+  const taken = new Set((await drive.inFolder(main)).filter((f) => f.id !== have?.id).map((f) => f.name));
+  let name = house; for (let n = 2; taken.has(name); n++) name = `${house} (${n})`;
+  if (!have) return drive.folder(name, 'folder', main);
+  // Only tidying up: when Drive refuses it, the folder stays where it is and the backup goes on.
+  try { await (have.move ? drive.move(have.id, name, main) : drive.rename(have.id, name)); } catch (e) { if (!(e instanceof DriveError && ['other', 'permission', 'missing'].includes(e.problem))) throw e; }
+  return have.id;
 }
 /**
  * Saves everything to Drive. Photos go first and the data file after them, so the data in Drive never names a photo that is not there.
  * Throws OtherBackup, before changing anything, when someone else's newer copy would be overwritten.
  */
 export async function backup(drive: Drive, o: { data: AppData; link: Link | null; photos: PhotoFiles; excel: () => Uint8Array; remember: (l: Link) => Promise<void>; progress?: (done: number, of: number) => void; now: string }): Promise<Link> {
-  const { data, photos } = o; const hash = hashOf(data); const house = data.house.name.trim() || 'My house';
+  const { data, photos } = o; const hash = hashOf(data); const house = houseName(data);
   const known = o.link && (await drive.get(o.link.folder)) ? o.link : null;
-  const link: Link = known ? { ...known } : { folder: await drive.folder(`EngaVeedu ${house}`, 'folder'), hash: '', sending: '', at: '', excel: '' };
+  const link: Link = known ? { ...known } : { folder: await houseFolder(drive, house), hash: '', sending: '', at: '', excel: '', name: house };
   if (!known) await o.remember(link);
   const files = known ? await drive.inFolder(link.folder) : [];
   const old = role(files, 'data'); const theirs = old?.appProperties?.hash;
   if (old && theirs !== link.hash && theirs !== link.sending) throw new OtherBackup(toFound(link.folder, old));
+  if (link.name !== house) { await houseFolder(drive, house, { id: link.folder, move: link.name === undefined }); link.name = house; await o.remember(link); }
   const album = role(files, 'photos')?.id ?? (await drive.folder('Photos', 'photos', link.folder));
   const there = new Set((await drive.inFolder(album)).map((f) => f.name));
   const todo = photosOf(data).filter((n) => !there.has(n) && photos.has(n));
@@ -50,7 +64,7 @@ export async function backup(drive: Drive, o: { data: AppData; link: Link | null
   link.sending = hash; await o.remember(link);
   const bytes = new TextEncoder().encode(JSON.stringify({ app: 'engaveedu', version: 1, savedAt: o.now, data }));
   await drive.put({ id: old?.id, parent: link.folder, name: DATA, type: 'application/json', props: { ev: 'data', hash, house: short(house), entries: String(data.entries.length) }, bytes });
-  const saved: Link = { folder: link.folder, hash, sending: '', at: o.now, excel: '' }; await o.remember(saved);
+  const saved: Link = { folder: link.folder, hash, sending: '', at: o.now, excel: '', name: house }; await o.remember(saved);
   // Last, because it is only a readable copy: the backup above is already complete without it.
   await drive.put({ id: role(files, 'excel')?.id, parent: link.folder, name: `${house}.xlsx`, type: XLSX, props: { ev: 'excel' }, bytes: new Uint8Array(o.excel()) });
   const all: Link = { ...saved, excel: hash }; await o.remember(all); return all;

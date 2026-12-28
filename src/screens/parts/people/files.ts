@@ -1,5 +1,6 @@
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
+import { lastExcel } from '../../../backup/manager';
 
 export const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 /** Removes characters that file names cannot have. Tamil letters stay. */
@@ -13,8 +14,7 @@ export async function share(uri: string, mimeType: string, dialogTitle: string) 
 }
 
 export interface LastSave { at: string; entries: number }
-const saveFile = () => new File(Paths.document, 'last-excel.json');
-export function readLastSave(): LastSave | null { try { const f = saveFile(); return f.exists ? (JSON.parse(f.textSync()) as LastSave) : null; } catch { return null; } }
-export async function writeLastSave(x: LastSave) { await saveFile().write(JSON.stringify(x)); }
+export function readLastSave(): LastSave | null { try { const f = lastExcel(); return f.exists ? (JSON.parse(f.textSync()) as LastSave) : null; } catch { return null; } }
+export async function writeLastSave(x: LastSave) { await lastExcel().write(JSON.stringify(x)); }
 /** Lets the screen draw its busy state before heavy work blocks it. */
 export const letScreenDraw = () => new Promise<void>((done) => requestAnimationFrame(() => setTimeout(done, 60)));

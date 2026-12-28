@@ -27,6 +27,8 @@ import { Person } from './src/screens/Person';
 import { EditPerson } from './src/screens/EditPerson';
 import { Statement } from './src/screens/Statement';
 import { House } from './src/screens/House';
+import { Houses } from './src/screens/Houses';
+import { DeleteHouse } from './src/screens/DeleteHouse';
 import { Stages } from './src/screens/Stages';
 import { Stage } from './src/screens/Stage';
 import { NoStage } from './src/screens/NoStage';
@@ -64,7 +66,7 @@ function Screens() {
   return <Stack.Navigator initialRouteName={first} screenOptions={{ headerShown: false }}>
     <Stack.Screen name="Start" component={Start} /><Stack.Screen name="Tabs" component={Tabs} /><Stack.Screen name="AddEntry" component={AddEntry} /><Stack.Screen name="Entry" component={EntryDetail} />
     <Stack.Screen name="Reports" component={Reports} /><Stack.Screen name="Categories" component={Categories} /><Stack.Screen name="Person" component={Person} /><Stack.Screen name="EditPerson" component={EditPerson} />
-    <Stack.Screen name="Statement" component={Statement} /><Stack.Screen name="AddPost" component={AddPost} /><Stack.Screen name="Stages" component={Stages} /><Stack.Screen name="Stage" component={Stage} /><Stack.Screen name="NoStage" component={NoStage} /><Stack.Screen name="ImportExcel" component={ImportExcel} /><Stack.Screen name="Settings" component={Settings} /><Stack.Screen name="Export" component={Export} /><Stack.Screen name="Backup" component={Backup} /></Stack.Navigator>;
+    <Stack.Screen name="Statement" component={Statement} /><Stack.Screen name="AddPost" component={AddPost} /><Stack.Screen name="Houses" component={Houses} /><Stack.Screen name="DeleteHouse" component={DeleteHouse} /><Stack.Screen name="Stages" component={Stages} /><Stack.Screen name="Stage" component={Stage} /><Stack.Screen name="NoStage" component={NoStage} /><Stack.Screen name="ImportExcel" component={ImportExcel} /><Stack.Screen name="Settings" component={Settings} /><Stack.Screen name="Export" component={Export} /><Stack.Screen name="Backup" component={Backup} /></Stack.Navigator>;
 }
 
 export default function App() {

@@ -1,11 +1,11 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { EntryKind } from '../data/types';
 export type Routes = {
-  Start: undefined; Tabs: undefined;
+  Start: { add?: boolean /* one more house */ } | undefined; Tabs: undefined;
   AddEntry: { id?: string /* edit */; copyOf?: string; personId?: string; kind?: EntryKind; stageId?: string; /** starts as the payment of what this person is owed */ settle?: boolean } | undefined;
   Entry: { id: string }; Reports: undefined; Categories: undefined;
   Person: { id: string }; Statement: { personId: string; only?: string[] /* categories */ }; EditPerson: { id?: string } | undefined; AddPost: { stageId?: string } | undefined;
-  Stages: undefined; Stage: { id: string }; NoStage: undefined;
+  Houses: undefined; DeleteHouse: undefined; Stages: undefined; Stage: { id: string }; NoStage: undefined;
   ImportExcel: { sent?: number /* when another app sent a file */ } | undefined; Export: { who?: string | null; cats?: string[]; way?: 'all' | 'Cash' | 'GPay' | 'Bank' | 'none' | 'bills'; q?: string } | undefined; Settings: undefined; Backup: { fresh?: boolean /* from the start screens, before a house exists */ } | undefined;
 };
 export type Props<K extends keyof Routes> = NativeStackScreenProps<Routes, K>;
@@ -13,3 +13,6 @@ export type Props<K extends keyof Routes> = NativeStackScreenProps<Routes, K>;
 export type Nav = Props<'Tabs'>['navigation'];
 /** Tab names are not part of Routes, so a tab is opened by name. */
 export const openTab = (nav: Nav, tab: 'Entries' | 'People' | 'House') => (nav as unknown as { navigate: (tab: string) => void }).navigate(tab);
+
+/** After another house was opened or one was deleted: every screen starts again, so none still shows the old house. */
+export const restart = (nav: { reset: (s: { index: number; routes: { name: 'Start' | 'Tabs' }[] }) => void }, ready: boolean) => nav.reset({ index: 0, routes: [{ name: ready ? 'Tabs' : 'Start' }] });

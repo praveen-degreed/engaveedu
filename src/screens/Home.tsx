@@ -6,7 +6,7 @@ import { dateShort, rupees, today } from '../data/format';
 import { payments, totalSpent } from '../data/ledger';
 import { payAgain, payNext } from '../data/next';
 import { stageTotals } from '../data/stages';
-import { useData } from '../data/store';
+import { useCurrentHouse, useData } from '../data/store';
 import { HouseArt, Line, Pic } from '../icons/Icon';
 import { categoryIcon } from '../icons/names';
 import { Btn, Card, Empty, Head, Hero, HeroScroll, IconBtn, Row, Sub, T } from '../ui/kit';
@@ -18,7 +18,7 @@ import { personIcon } from './parts/money/util';
 
 const DUE = 3;
 export function Home() {
-  const backup = statusLine(useBackup()); const nav = useNavigation<Nav>(); const d = useData(); const { house, entries } = d; const month = today().slice(0, 7);
+  const backup = statusLine(useBackup(), useCurrentHouse()); const nav = useNavigation<Nav>(); const d = useData(); const { house, entries } = d; const month = today().slice(0, 7);
   const spent = useMemo(() => totalSpent(d), [d]); const next = useMemo(() => payNext(d), [d]); const again = useMemo(() => payAgain(d, 4), [d]); const stages = useMemo(() => stageTotals(d).list, [d]);
   const thisMonth = useMemo(() => payments(entries).reduce((a, e) => (e.date.startsWith(month) ? a + e.amount : a), 0), [entries, month]);
   const people = useMemo(() => new Map(d.people.map((p) => [p.id, p])), [d.people]);
@@ -26,7 +26,7 @@ export function Home() {
   const over = house.budget > 0 && spent > house.budget; const at = stages.findIndex((x) => x.state === 'now'); const due = next.reduce((a, x) => a + x.due, 0);
   return <HeroScroll bottom={130}>
     <Hero>
-      <View style={s.top}><T w="semi" size={19} color="#fff" numberOfLines={1} style={{ flex: 1 }}>{house.name || 'My house'}</T><IconBtn name="more" label="Settings" color="#fff" onPress={() => nav.navigate('Settings')} /></View>
+      <View style={s.top}><Pressable onPress={() => nav.navigate('Houses')} accessibilityRole="button" accessibilityLabel={`${house.name || 'My house'}. See all houses`} style={({ pressed }) => ({ flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 4, opacity: pressed ? 0.6 : 1 })}><T w="semi" size={19} color="#fff" numberOfLines={1} style={{ flexShrink: 1 }}>{house.name || 'My house'}</T><Line name="down" size={20} color="#fff" /></Pressable><IconBtn name="more" label="Settings" color="#fff" onPress={() => nav.navigate('Settings')} /></View>
       <Pressable onPress={() => nav.navigate('Reports')} accessibilityRole="button" accessibilityLabel={`Total spent ${rupees(spent)}. See where the money went`} style={{ alignSelf: 'flex-start', maxWidth: '100%' }}>
         <View style={s.label}><Sub color={C.onNavy}>Total spent</Sub><Line name="right" size={14} color={C.onNavy} /></View><T w="bold" size={34} color="#fff" numberOfLines={1} adjustsFontSizeToFit>{rupees(spent)}</T></Pressable>
       <Pressable onPress={() => nav.navigate('Settings')} accessibilityRole="button" hitSlop={8} style={[s.pill, over && { backgroundColor: '#FFE4DE' }]}><T w="medium" size={13} color={over ? C.bad : '#fff'}>{!house.budget ? 'Set a budget' : over ? `${rupees(spent - house.budget)} over budget` : `${Math.floor((spent / house.budget) * 100)}% of ${rupees(house.budget)}`}</T></Pressable>

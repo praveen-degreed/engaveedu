@@ -49,7 +49,7 @@ export const LINES: Record<LineName, string> = {
   tick: 'M5 12l5 5 9-10',
   cross: 'M6 6l12 12M18 6 6 18',
   more: 'M12 5h.01M12 12h.01M12 19h.01',
-  right: 'M9 5l7 7-7 7',
+  right: 'M9 5l7 7-7 7', down: 'M5 9l7 7 7-7',
   erase: 'M9 5h11v14H9l-6-7zM12 9.500l5 5M17 9.500l-5 5',
 };
 
