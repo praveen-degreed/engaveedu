@@ -1,6 +1,44 @@
 # EngaVeedu
 
-Android app for keeping the money, bills and photos of building a house. Data stays on the phone, with a backup in your own Google Drive.
+**EngaVeedu** ("our house" in Tamil) is an Android app for people who are building a house. It keeps every payment, bill and photo in one place, and shows who was paid, for what and when.
+
+- **Your data is yours.** Everything is saved on your phone. There is no server and no EngaVeedu account.
+- **Works offline.** Only the optional Google Drive backup needs internet.
+- **Works with Excel.** Bring in the sheet you already keep, and send one out whenever you need it.
+
+| Home | Entries | Add an entry |
+|---|---|---|
+| <img src="docs/screens/home.png" width="240" alt="Home: total spent, budget used, amount to pay, top categories and spending by month"> | <img src="docs/screens/entries.png" width="240" alt="Entries: all payments and bills by day, with search and filters"> | <img src="docs/screens/add.png" width="240" alt="Add entry: payment, bill or return with amount, category, person and date"> |
+| **People** | **One person** | **Statement to send** |
+| <img src="docs/screens/people.png" width="240" alt="People: work, material suppliers and services, with the amount paid to each"> | <img src="docs/screens/person.png" width="240" alt="One person: total paid, what the money was for, and the full history"> | <img src="docs/screens/statement.png" width="240" alt="Statement: every payment to one person, day by day, with a running total"> |
+| **Reports** | **Choose what to export** | **Load an Excel** |
+| <img src="docs/screens/reports.png" width="240" alt="Reports: spending by month and by category"> | <img src="docs/screens/export.png" width="240" alt="Export: filter by date, person, category and payment method"> | <img src="docs/screens/check.png" width="240" alt="Check rows: the total and the people found, before anything is saved"> |
+
+The pictures show a made-up house.
+
+## What it does
+**Money**
+- Record a **payment** (money you paid), a **bill** (money you now owe) or a **return** (material sent back).
+- Set a budget and see how much is used and how much is still to pay.
+- 21 building categories, such as Labour, Steel, Cement, Bricks and Tiles. Add or rename your own.
+- Add photos of bills or receipts. They are always optional.
+
+**People**
+- Contractors, electricians, painters, tile layers, material suppliers, architects and any other trade.
+- See everything paid to one person since day 1, split by what the money was for. Tea and food bought through a mason is not mixed up with their labour.
+- Send a day-by-day statement as a picture or PDF, for all payments or only one category.
+
+**Excel and PDF**
+- Load an existing Excel. The app guesses the columns, warns about possible duplicates and shows the total before it saves anything.
+- No Excel yet? Get a template from the app and fill it in.
+- Filter by date, person, category and payment method, then send only those entries as Excel or PDF. Private notes stay out unless you add them.
+
+**Site diary**
+- Keep notes and photos of the work by date, and mark when a new stage starts.
+
+**Backup**
+- Turn on Google Drive backup to save your entries, photos and an Excel copy in your own Drive. On a new phone, sign in and restore.
+- The app can only see the files it made itself, not the rest of your Drive.
 
 ## Install or update the app
 1. On an Android phone, open the [latest release](https://github.com/praveen-degreed/engaveedu/releases/latest) and download the `.apk` file.
@@ -26,7 +64,24 @@ Your own build is signed with a shared test key, so:
 - It cannot install over the official app. Back up, then remove one before installing the other.
 - Google sign-in does not work in it. Everything else does.
 
+## How it is made
+| Part | What is used |
+|---|---|
+| App | React Native with Expo, in TypeScript |
+| Screens | gluestack-ui and NativeWind, React Navigation |
+| Database | SQLite on the phone (`expo-sqlite`), in the file `engaveedu.db` |
+| Photos | Files in the app's own folder. The database keeps only their names |
+| Excel | SheetJS to read, and our own small writer for the styled file |
+| Backup | Google Drive API with the `drive.file` permission only |
+
+**Database.** There are four tables: `people`, `entries`, `posts` (the site diary) and `settings` (house name, budget, categories). Each row has an `id` and the record as JSON. The types are in `src/data/types.ts`.
+
+**Backup.** Photos are uploaded first and the data file last, so a backup never points to a missing photo. The Excel in Drive is a copy for reading. Restore uses the data file.
+
+**Design.** Navy (`#0F2350`) and blue (`#1F55E0`) on a light ground (`#F3F6FC`), with the Figtree font. Icons are drawn as small coloured objects, so a category is easy to spot without reading. The look is set in `src/ui/theme.ts` and `src/ui/kit.tsx`, and the icons are in `src/icons`.
+
 ## Change the code
+- To try the app with data, run `npx tsx tools/make-sample.ts`, copy `sample-house.xlsx` to the phone and load it in the app.
 - `npm run check` runs the type check and the tests. Please run it before a pull request.
 - `src/data` is storage and money rules, `src/excel` reads and writes Excel, `src/backup` is Google Drive, `src/screens` is what people see.
 - To work on the backup without Google, run `node tools/fake-drive.mjs 8099` and `adb reverse tcp:8099 tcp:8099`, then start the app with `EXPO_PUBLIC_FAKE_DRIVE=http://localhost:8099 npx expo run:android`.
