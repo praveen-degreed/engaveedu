@@ -37,13 +37,18 @@ The pictures show a made-up house.
 - No Excel yet? Get a template from the app and fill it in.
 - Filter by date, person, category and payment method, then send only those entries as Excel or PDF. Private notes stay out unless you add them.
 
+**More than one house**
+- Tap the house name on Home to open another house or add one. Each has its own payments, people, stages and photos.
+- Delete one house, or erase everything from the phone. The app asks first, and says what is not backed up.
+
 **Stages of the house**
 - Set the stages, such as foundation, first floor and plastering, and tap the one being built. New payments go into it.
 - See what each stage cost, with its photos and notes.
 - Older payments have no stage until you choose one, many at a time.
 
 **Backup**
-- Turn on Google Drive backup to save your entries, photos and an Excel copy in your own Drive. On a new phone, sign in and restore.
+- Turn on Google Drive backup to save your entries, photos and an Excel copy in your own Drive. Each house has its own folder inside one `EngaVeedu` folder.
+- On a new phone, sign in and choose a house. A house from Drive is added beside the ones on the phone and never replaces them.
 - Save a dated Excel copy in Drive whenever you want one. Later backups do not change it.
 - The app can only see the files it made itself, not the rest of your Drive.
 
@@ -76,14 +81,14 @@ Your own build is signed with a shared test key, so:
 |---|---|
 | App | React Native with Expo, in TypeScript |
 | Screens | gluestack-ui and NativeWind, React Navigation |
-| Database | SQLite on the phone (`expo-sqlite`), in the file `engaveedu.db` |
-| Photos | Files in the app's own folder. The database keeps only their names |
+| Database | SQLite on the phone (`expo-sqlite`), one file for each house. `houses.db` lists them |
+| Photos | Files in the app's own storage, one folder for each house. The database keeps only their names |
 | Excel | SheetJS to read, and our own small writer for the styled file |
 | Backup | Google Drive API with the `drive.file` permission only |
 
-**Database.** There are four tables: `people`, `entries`, `posts` (site notes and photos) and `settings` (house name, budget, stages, categories). Each row has an `id` and the record as JSON. The types are in `src/data/types.ts`.
+**Database.** Each house has four tables: `people`, `entries`, `posts` (site notes and photos) and `settings` (house name, budget, stages, categories). Each row has an `id` and the record as JSON. The types are in `src/data/types.ts`.
 
-**Backup.** Photos are uploaded first and the data file last, so a backup never points to a missing photo. The Excel in Drive is a copy for reading. Restore uses the data file.
+**Backup.** Photos are uploaded first and the data file last, so a backup never points to a missing photo. The Excel in Drive is a copy for reading. Restore uses the data file. If another phone changed the same house, the app stops saving to that folder and asks what to keep.
 
 **Design.** Navy (`#0F2350`) and blue (`#1F55E0`) on a light ground (`#F3F6FC`), with the Poppins font. Icons are drawn as small coloured objects, so a category is easy to spot without reading. The look is set in `src/ui/theme.ts` and `src/ui/kit.tsx`, and the icons are in `src/icons`.
 

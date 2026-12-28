@@ -12,7 +12,9 @@ import { showError } from './parts/people/bits';
 import { XLSX, fileName, letScreenDraw, readLastSave, share, writeLastSave, writeTemp } from './parts/people/files';
 import { readNumber } from './parts/people/people';
 
-export function Settings({ navigation }: Props<'Settings'>) {
+/** Starts again for another house, so what was typed for one can never be saved on the other. */
+export const Settings = (p: Props<'Settings'>) => <HouseSettings key={useCurrentHouse()} {...p} />;
+function HouseSettings({ navigation }: Props<'Settings'>) {
   const b = useBackup(); const line = statusLine(b, useCurrentHouse()); const d = useData(); const [name, setName] = useState(d.house.name); const [budget, setBudget] = useState(d.house.budget ? String(d.house.budget) : '');
   const [saving, setSaving] = useState(false); const [tried, setTried] = useState(false); const [making, setMaking] = useState(false); const [last, setLast] = useState(readLastSave);
   const amount = readNumber(budget); const changed = name.trim() !== d.house.name || amount !== d.house.budget;
