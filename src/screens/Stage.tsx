@@ -6,11 +6,11 @@ import { stageTotals } from '../data/stages';
 import { useData } from '../data/store';
 import { Pic } from '../icons/Icon';
 import { categoryIcon } from '../icons/names';
-import { Btn, Card, Empty, Head, Page, Row, Sub, T } from '../ui/kit';
+import { Btn, Card, Empty, Head, Page, Row, Sub, T } from '../ui';
 import type { Props } from '../ui/nav';
-import { stagePic, stageText } from './parts/house/look';
-import { PostCard } from './parts/house/PostCard';
-import { EntryRow } from './parts/money/EntryRow';
+import { stagePic, stageText } from '../components/house/look';
+import { PostCard } from '../components/house/PostCard';
+import { EntryRow } from '../components/money/EntryRow';
 
 /** One stage: what it cost, on what, its photos and its entries. */
 export function Stage({ navigation, route }: Props<'Stage'>) {

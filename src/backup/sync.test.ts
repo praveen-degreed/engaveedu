@@ -17,7 +17,6 @@ import {
   type Link,
   type PhotoFiles,
 } from './sync';
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const fakeDrive = makeFake as () => any;
 const entry = (id: string, photos: string[] = []): Entry => ({
   id,

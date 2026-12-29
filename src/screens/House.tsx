@@ -5,11 +5,11 @@ import { rupees } from '../data/format';
 import { stageOf, stageTotals } from '../data/stages';
 import { useData } from '../data/store';
 import { HouseArt } from '../icons/Icon';
-import { Btn, Card, Head, Hero, HeroScroll, IconBtn, Row, Sub, T } from '../ui/kit';
+import { Btn, Card, Head, Hero, HeroScroll, IconBtn, Row, Sub, T } from '../ui';
 import type { Nav } from '../ui/nav';
-import { stagePic, stageText } from './parts/house/look';
-import { PostCard } from './parts/house/PostCard';
-import { PhotoStrip } from './parts/money/Photos';
+import { stagePic, stageText } from '../components/house/look';
+import { PostCard } from '../components/house/PostCard';
+import { PhotoStrip } from '../components/money/PhotoStrip';
 
 const FIRST = 5;
 export function House() {

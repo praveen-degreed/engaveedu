@@ -6,12 +6,13 @@ import { deleteEntry, useData } from '../data/store';
 import type { Entry } from '../data/types';
 import { Pic } from '../icons/Icon';
 import { categoryIcon } from '../icons/names';
-import { Btn, Card, Empty, Head, KV, Menu, Page, Sub, T, Tag } from '../ui/kit';
+import { Btn, Card, Empty, Head, KV, Menu, Page, say, Sub, T, Tag } from '../ui';
 import type { Props } from '../ui/nav';
 import { C } from '../ui/theme';
-import { PhotoStrip } from './parts/money/Photos';
-import { ReceiptSheet } from './parts/money/ReceiptSheet';
-import { dropUnusedPhotos, KIND_LABEL, say } from './parts/money/util';
+import { PhotoStrip } from '../components/money/PhotoStrip';
+import { ReceiptSheet } from '../components/money/ReceiptSheet';
+import { dropUnusedPhotos } from '../data/photos';
+import { KIND_LABEL } from '../data/ledger';
 
 export function EntryDetail({ navigation, route }: Props<'Entry'>) {
   const d = useData();

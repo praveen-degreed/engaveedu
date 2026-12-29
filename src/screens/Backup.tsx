@@ -14,8 +14,8 @@ import type { Found } from '../backup/sync';
 import { when } from '../data/format';
 import { useCurrentHouse, useData } from '../data/store';
 import { Pic } from '../icons/Icon';
-import { Bar, Btn, Card, Head, KV, Page, Row, Sub, T } from '../ui/kit';
-import { restart, type Props } from '../ui/nav';
+import { Bar, Btn, Card, Head, KV, Page, Row, Sub, T } from '../ui';
+import { type Props, restart } from '../ui/nav';
 import { C } from '../ui/theme';
 
 const count = (n: number) => `${n} ${n === 1 ? 'entry' : 'entries'}`;

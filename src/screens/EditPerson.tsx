@@ -5,12 +5,12 @@ import { addPerson, updatePerson, useData } from '../data/store';
 import type { Deal, PayBasis, PersonKind } from '../data/types';
 import { Line, Pic } from '../icons/Icon';
 import { TRADES } from '../icons/names';
-import { Btn, Card, Chips, Empty, Field, Head, KV, Page, PicChoice, Sub, T } from '../ui/kit';
+import { Btn, Card, Chips, Empty, Field, Head, KV, Page, PicChoice, showError, Sub, T, Toggle } from '../ui';
 import { useLeaveGuard } from '../ui/leave';
 import type { Props } from '../ui/nav';
 import { C } from '../ui/theme';
-import { Toggle, showError } from './parts/people/bits';
-import { BASES, KINDS, cleanName, readNumber, sameName } from './parts/people/people';
+import { BASES, KINDS } from '../data/people';
+import { cleanName, readNumber, sameName } from '../data/input';
 
 const text = (n?: number) => (n ? String(n) : '');
 export function EditPerson({ navigation, route }: Props<'EditPerson'>) {

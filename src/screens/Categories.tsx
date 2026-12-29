@@ -4,10 +4,9 @@ import { rupees } from '../data/format';
 import { groupTotals } from '../data/ledger';
 import { getData, renameCategory, saveCategories, useData } from '../data/store';
 import { categoryIcon } from '../icons/names';
-import { Btn, Card, Empty, Field, Page, Row, Sheet, Sub } from '../ui/kit';
+import { Btn, Card, Empty, Field, KeyboardSpace, Page, Row, saveFailed, Sheet, Sub } from '../ui';
 import type { Props } from '../ui/nav';
-import { KeyboardSpace } from './parts/money/KeyboardSpace';
-import { cleanName, sameName, saveFailed } from './parts/money/util';
+import { cleanName, sameName } from '../data/input';
 
 /** Reports find labour by this exact name, so renaming it would turn the labour share into zero. */
 const FIXED = 'Labour';

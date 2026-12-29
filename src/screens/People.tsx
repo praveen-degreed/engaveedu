@@ -4,9 +4,9 @@ import { StyleSheet, View } from 'react-native';
 import { rupees } from '../data/format';
 import { ledger } from '../data/ledger';
 import { useData } from '../data/store';
-import { Card, Empty, Field, Head, Page, Row } from '../ui/kit';
+import { Card, Empty, Field, Head, Page, Row } from '../ui';
 import type { Nav } from '../ui/nav';
-import { KINDS, describePerson } from './parts/people/people';
+import { describePerson, KINDS } from '../data/people';
 
 export function People() {
   const nav = useNavigation<Nav>();

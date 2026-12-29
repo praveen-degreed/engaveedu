@@ -6,13 +6,13 @@ import { stageTotals } from '../data/stages';
 import { useData } from '../data/store';
 import { Pic } from '../icons/Icon';
 import { categoryIcon, type PicName } from '../icons/names';
-import { Bar, Btn, Card, Empty, Head, Page, Segments, Sub, T } from '../ui/kit';
+import { Bar, Btn, Card, Empty, Head, Page, Segments, Sub, T } from '../ui';
 import type { Props } from '../ui/nav';
 import { C } from '../ui/theme';
-import { stagePic } from './parts/house/look';
-import { MonthColumns } from './parts/money/MonthColumns';
-import { percent } from './parts/money/util';
-import { describePerson } from './parts/people/people';
+import { stagePic } from '../components/house/look';
+import { MonthColumns } from '../components/money/MonthColumns';
+import { percent } from '../data/input';
+import { describePerson } from '../data/people';
 
 type By = 'category' | 'month' | 'stage' | 'people';
 const BY: { value: By; label: string }[] = [

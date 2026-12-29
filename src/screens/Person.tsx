@@ -7,13 +7,12 @@ import { photoUri } from '../data/photos';
 import { deletePerson, useData } from '../data/store';
 import type { Entry, EntryKind } from '../data/types';
 import { Line } from '../icons/Icon';
-import { Avatar, Bar, Btn, Chips, Empty, IconBtn, Menu, Page, Sub, T } from '../ui/kit';
+import { Avatar, Bar, Btn, Chips, Empty, IconBtn, Menu, Page, showError, Sub, T } from '../ui';
 import type { Props } from '../ui/nav';
 import { C } from '../ui/theme';
-import { dayLabel } from './parts/money/util';
-import { showError } from './parts/people/bits';
-import { describePerson } from './parts/people/people';
-import { categoryOf, paidFor } from './parts/people/statement';
+import { dayLabel } from '../data/days';
+import { describePerson } from '../data/people';
+import { categoryOf, paidFor } from '../reports/statement';
 
 /** What was given is on the right, what they asked for is on the left, like a chat. */
 const Bubble = React.memo(function Bubble({

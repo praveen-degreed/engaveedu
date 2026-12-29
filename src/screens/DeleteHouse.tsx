@@ -3,8 +3,8 @@ import { Alert, View } from 'react-native';
 import { deleteHouse, getBackup, isBackedUp, PROBLEM, useBackup } from '../backup/manager';
 import { when } from '../data/format';
 import { getData, useCurrentHouse, useData } from '../data/store';
-import { Btn, Card, Field, KV, Page, Segments, Sub, T } from '../ui/kit';
-import { restart, type Props } from '../ui/nav';
+import { Btn, Card, Field, KV, Page, Segments, Sub, T } from '../ui';
+import { type Props, restart } from '../ui/nav';
 import { C } from '../ui/theme';
 
 const plain = (t: string) => t.trim().replace(/\s+/g, ' ').toLowerCase();

@@ -8,32 +8,31 @@ import {
   fillEmptyHouse,
   getData,
   getHouses,
+  type HouseRef,
   newId,
   onChange,
   readHouse,
   removeHouse,
   sweepHouses,
   switchHouse,
-  type HouseRef,
 } from '../data/store';
 import type { AppData } from '../data/types';
 import { writeWorkbook } from '../excel';
-import type { Tone } from '../ui/kit';
 import { DriveError, type DriveProblem } from './drive';
 import { drive, signIn, signOut } from './google';
 import {
-  BadBackup,
   backup,
+  BadBackup,
   fetchPhotos,
   findBackups,
+  type Found,
   hashOf,
   isSaved,
+  type Link,
   OtherBackup,
   photosOf,
   readBackup,
   saveCopy,
-  type Found,
-  type Link,
 } from './sync';
 
 /** Kept in a small file. One Google account for the phone, and one Drive folder for each house (by house id). */
@@ -389,7 +388,13 @@ export const PROBLEM: Record<Exclude<BackupState['problem'], ''>, string> = {
 export function statusLine(
   b: BackupState,
   id: string,
-): { title: string; text: string; tag: string; tone: Tone; /** worth showing on Home */ warn: boolean } {
+): {
+  title: string;
+  text: string;
+  tag: string;
+  tone: 'ok' | 'warn' | 'bad';
+  /** worth showing on Home */ warn: boolean;
+} {
   const at = b.links[id]?.at;
   const last = at ? `Last backup ${when(at)}` : '';
   if (!b.on)

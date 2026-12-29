@@ -5,20 +5,20 @@ import { StatusBar } from 'expo-status-bar';
 import * as Splash from 'expo-splash-screen';
 import { DefaultTheme, NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { createBottomTabNavigator, type BottomTabBarProps } from '@react-navigation/bottom-tabs';
+import { type BottomTabBarProps, createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { getData, loadStore, useData } from './src/data/store';
 import { hasReceived } from './src/excel/received';
 import type { LineName } from './src/icons/names';
 import { Line } from './src/icons/Icon';
-import { Empty, T } from './src/ui/kit';
+import { Empty, T } from './src/ui';
 import type { Routes } from './src/ui/nav';
 import { C } from './src/ui/theme';
 import { Start } from './src/screens/Start';
 import { Home } from './src/screens/Home';
 import { Entries } from './src/screens/Entries';
-import { AddEntry } from './src/screens/AddEntry';
+import { AddEntry } from './src/screens/add-entry/AddEntry';
 import { EntryDetail } from './src/screens/EntryDetail';
 import { Reports } from './src/screens/Reports';
 import { Categories } from './src/screens/Categories';
@@ -158,7 +158,6 @@ function Screens() {
 export default function App() {
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const load = useCallback(() => {
-    setState('loading');
     loadStore().then(
       () => setState('ready'),
       () => setState('failed'),
@@ -193,7 +192,10 @@ export default function App() {
               title="Could not open your data"
               text="Nothing was deleted. Free some space on the phone, then try again."
               action="Try again"
-              onAction={load}
+              onAction={() => {
+                setState('loading');
+                load();
+              }}
             />
           </View>
         ) : (

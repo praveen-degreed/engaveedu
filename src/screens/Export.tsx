@@ -4,25 +4,39 @@ import { dateLong, rupees, today } from '../data/format';
 import { useData } from '../data/store';
 import { writeWorkbook } from '../excel';
 import { categoryIcon } from '../icons/names';
-import { Btn, Card, Chips, Empty, Field, Head, KV, MultiChips, Page, Row, Sub, T } from '../ui/kit';
+import {
+  Btn,
+  Card,
+  Chips,
+  DateField,
+  Empty,
+  Field,
+  Head,
+  KV,
+  MultiChips,
+  Page,
+  Row,
+  showError,
+  Sub,
+  T,
+  Toggle,
+} from '../ui';
 import type { Props } from '../ui/nav';
 import { C } from '../ui/theme';
-import { PersonSheet } from './parts/money/PersonSheet';
+import { PersonSheet } from '../components/people/PersonSheet';
 import {
   applyFilter,
   describeFilter,
   exportTitle,
+  type Filter,
   listHtml,
   pickData,
   totalsOf,
-  WAYS,
-  type Filter,
   type Way,
-} from './parts/money/filter';
-import { DateField } from './parts/people/DateField';
-import { Toggle, showError } from './parts/people/bits';
-import { XLSX, copyTemp, fileName, letScreenDraw, share, writeTemp } from './parts/people/files';
-import { paidFor, periodRange, type Period } from './parts/people/statement';
+  WAYS,
+} from '../reports/filter';
+import { copyTemp, fileName, letScreenDraw, share, writeTemp, XLSX } from '../data/files';
+import { paidFor, type Period, periodRange } from '../reports/statement';
 
 const PERIODS: { value: Period; label: string }[] = [
   { value: 'all', label: 'All dates' },

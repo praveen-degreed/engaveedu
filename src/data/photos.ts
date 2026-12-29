@@ -1,6 +1,6 @@
 import { Directory, File, Paths } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
-import { newId, photoFolder } from './store';
+import { getData, newId, photoFolder } from './store';
 /** Each house has its own folder, so deleting one house cannot touch the photos of another. */
 const dir = (folder = photoFolder()) => {
   const d = new Directory(Paths.document, folder);
@@ -35,6 +35,19 @@ export async function getPhoto(from: 'camera' | 'gallery'): Promise<PhotoResult>
 export function deletePhoto(name: string) {
   const f = new File(dir(), name);
   if (f.exists) f.delete();
+}
+/** Deletes photo files that no saved entry or site post uses. Safe to call with files that are still in use. */
+export function dropUnusedPhotos(names: Iterable<string>) {
+  const d = getData();
+  const used = new Set([...d.entries, ...d.posts].flatMap((x) => x.photos));
+  for (const n of names)
+    if (!used.has(n)) {
+      try {
+        deletePhoto(n);
+      } catch {
+        /* a leftover file does no harm */
+      }
+    }
 }
 /** Copies those that are there from one house's folder to another. */
 export async function copyPhotos(from: string, to: string, names: string[]) {

@@ -15,10 +15,9 @@ import type { Found } from '../backup/sync';
 import { rupees, when } from '../data/format';
 import { totalSpent } from '../data/ledger';
 import { getData, getHouses, readHouse, switchHouse, useCurrentHouse, useData } from '../data/store';
-import { Btn, Card, Head, Page, Row, Sub, T } from '../ui/kit';
-import { restart, type Props } from '../ui/nav';
+import { Btn, Card, Head, Page, Row, showError, Sub, T } from '../ui';
+import { type Props, restart } from '../ui/nav';
 import { C } from '../ui/theme';
-import { showError } from './parts/people/bits';
 
 const count = (n: number) => `${n} ${n === 1 ? 'entry' : 'entries'}`;
 interface Line {

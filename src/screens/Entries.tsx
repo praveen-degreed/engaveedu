@@ -6,13 +6,13 @@ import { dateShort, monthLong, rupees } from '../data/format';
 import { useData } from '../data/store';
 import type { Entry } from '../data/types';
 import { Line } from '../icons/Icon';
-import { Btn, Chips, Empty, IconBtn, Sub, T } from '../ui/kit';
+import { Btn, Chips, Empty, IconBtn, Sub, T } from '../ui';
 import type { Nav } from '../ui/nav';
 import { C, F } from '../ui/theme';
-import { CategorySheet } from './parts/money/CategorySheet';
-import { EntryRow } from './parts/money/EntryRow';
-import { WAYS, searchText, wayFits, wordsOf, type Way } from './parts/money/filter';
-import { PersonSheet } from './parts/money/PersonSheet';
+import { CategorySheet } from '../components/money/CategorySheet';
+import { EntryRow } from '../components/money/EntryRow';
+import { searchText, type Way, wayFits, WAYS, wordsOf } from '../reports/filter';
+import { PersonSheet } from '../components/people/PersonSheet';
 
 interface Month {
   key: string;

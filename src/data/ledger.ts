@@ -1,4 +1,6 @@
-import type { AppData, Entry, Person } from './types';
+import type { AppData, Entry, EntryKind, Person } from './types';
+
+export const KIND_LABEL: Record<EntryKind, string> = { payment: 'Payment', bill: 'Bill', return: 'Return' };
 const sum = (e: Entry[]) => e.reduce((a, x) => a + x.amount, 0);
 export const payments = (e: Entry[]) => e.filter((x) => x.kind === 'payment');
 /** Money actually paid. This is the "Total spend" of the Excel dashboard: bills are not spending until paid. */

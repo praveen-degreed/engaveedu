@@ -4,13 +4,13 @@ import { rupees, when } from '../data/format';
 import { totalSpent } from '../data/ledger';
 import { getData, getHouses, saveHouse, useCurrentHouse, useData } from '../data/store';
 import * as excel from '../excel';
-import { Btn, Card, Field, Head, KV, Page, Row, Sub } from '../ui/kit';
+import { Btn, Card, Field, Head, KV, Page, Row, showError, Sub } from '../ui';
 import { useLeaveGuard } from '../ui/leave';
 import type { Props } from '../ui/nav';
 import { getBackup, PROBLEM, saveExcelCopy, statusLine, useBackup } from '../backup/manager';
-import { showError } from './parts/people/bits';
-import { XLSX, fileName, letScreenDraw, readLastSave, share, writeLastSave, writeTemp } from './parts/people/files';
-import { readNumber } from './parts/people/people';
+import { fileName, letScreenDraw, share, writeTemp, XLSX } from '../data/files';
+import { readLastSave, writeLastSave } from '../backup/lastSave';
+import { readNumber } from '../data/input';
 
 /** Starts again for another house, so what was typed for one can never be saved on the other. */
 export const Settings = (p: Props<'Settings'>) => <HouseSettings key={useCurrentHouse()} {...p} />;

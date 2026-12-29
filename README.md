@@ -90,14 +90,22 @@ Your own build is signed with a shared test key, so:
 
 **Backup.** Photos are uploaded first and the data file last, so a backup never points to a missing photo. The Excel in Drive is a copy for reading. Restore uses the data file. If another phone changed the same house, the app stops saving to that folder and asks what to keep.
 
-**Design.** Navy (`#0F2350`) and blue (`#1F55E0`) on a light ground (`#F3F6FC`), with the Poppins font. Icons are drawn as small coloured objects, so a category is easy to spot without reading. The look is set in `src/ui/theme.ts` and `src/ui/kit.tsx`, and the icons are in `src/icons`.
+**Design.** Navy (`#0F2350`) and blue (`#1F55E0`) on a light ground (`#F3F6FC`), with the Poppins font. Icons are drawn as small coloured objects, so a category is easy to spot without reading. The look is set in `src/ui`, and the icons are in `src/icons`.
 
 ## Change the code
 - To try the app with data, run `npx tsx tools/make-sample.ts`, copy `sample-house.xlsx` to the phone and load it in the app.
-- `npm run check` runs the type check and the tests. Please run it before a pull request.
-- `src/data` is storage and money rules, `src/excel` reads and writes Excel, `src/backup` is Google Drive, `src/screens` is what people see.
+- `npm run check` checks the formatting, the code (ESLint), the types and the tests. Please run it before a pull request. `npm run format` fixes the formatting.
 - To work on the backup without Google, run `node tools/fake-drive.mjs 8099` and `adb reverse tcp:8099 tcp:8099`, then start the app with `EXPO_PUBLIC_FAKE_DRIVE=http://localhost:8099 npx expo run:android`.
 - Never commit real names, amounts, Excel files or keys. This repository is public.
+
+| Folder | What belongs there |
+|---|---|
+| `src/data` | Saving to the phone and the money rules. Nothing here is drawn |
+| `src/excel`, `src/backup`, `src/reports` | Excel files, Google Drive, and statements and lists to share |
+| `src/ui` | Building blocks without any house data, one in each file: buttons, cards, fields, the calendar |
+| `src/components` | Parts that know about people, money or the house and are used by several screens |
+| `src/screens` | One file for each screen. A big screen has its own folder, like `add-entry`, with its rules in a file that is tested |
+| `components/ui` | Copied in by gluestack-ui. Do not change it by hand |
 
 ## Use Google sign-in in your own version
 1. In `app.json`, change `android.package` to a name of your own.

@@ -6,11 +6,10 @@ import { stageOf, stagesByDate, stagesOf } from '../data/stages';
 import { setStages, useData } from '../data/store';
 import type { Entry } from '../data/types';
 import { Line } from '../icons/Icon';
-import { Btn, Card, Empty, IconBtn, Row, Sheet, Sub, T } from '../ui/kit';
+import { Btn, Card, Empty, IconBtn, Row, saveFailed, say, Sheet, Sub, T } from '../ui';
 import type { Props } from '../ui/nav';
 import { C } from '../ui/theme';
-import { stagePic } from './parts/house/look';
-import { saveFailed, say } from './parts/money/util';
+import { stagePic } from '../components/house/look';
 
 const Tick = ({ on }: { on: boolean }) => (
   <View style={[s.tick, on && { backgroundColor: C.blue, borderColor: C.blue }]}>

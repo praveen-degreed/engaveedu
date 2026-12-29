@@ -1,15 +1,13 @@
 import React, { useRef, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { today } from '../data/format';
-import { stagesOf, startStage, stageTotals, suggestStages } from '../data/stages';
+import { stagesOf, stageTotals, startStage, suggestStages } from '../data/stages';
 import { getData, newId, saveHouse, useData } from '../data/store';
 import type { Stage } from '../data/types';
-import { Btn, Card, Field, Page, Row, Sheet, Sub } from '../ui/kit';
+import { Btn, Card, DateField, Field, KeyboardSpace, Page, Row, saveFailed, Sheet, Sub } from '../ui';
 import type { Props } from '../ui/nav';
-import { stagePic, stageText } from './parts/house/look';
-import { KeyboardSpace } from './parts/money/KeyboardSpace';
-import { cleanName, sameName, saveFailed } from './parts/money/util';
-import { DateField } from './parts/people/DateField';
+import { stagePic, stageText } from '../components/house/look';
+import { cleanName, sameName } from '../data/input';
 
 /** The stages of this house in building order. The first time, a list is suggested and nothing is saved until the person agrees. */
 export function Stages({ navigation }: Props<'Stages'>) {

@@ -33,13 +33,6 @@ const importFirst = (bytes: Uint8Array, data = empty()) => {
   const s = readWorkbook(bytes)[0];
   return buildImport(bytes, s.name, s.mapping, data);
 };
-const merge = (d: AppData, r: ReturnType<typeof buildImport>): AppData => ({
-  ...d,
-  people: [...d.people, ...r.people],
-  entries: [...d.entries, ...r.entries],
-  posts: [...d.posts, ...r.posts],
-  categories: [...d.categories, ...r.categories],
-});
 const plain = (d: Pick<AppData, 'entries' | 'people'>) =>
   d.entries.map((e) => [
     e.kind,

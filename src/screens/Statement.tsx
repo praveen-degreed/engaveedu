@@ -4,22 +4,20 @@ import { PixelRatio, View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 import { dateLong, today } from '../data/format';
 import { useData } from '../data/store';
-import { Btn, Card, Chips, Empty, MultiChips, Page, Sheet, Sub, T } from '../ui/kit';
+import { Btn, Card, Chips, DateField, Empty, MultiChips, Page, Sheet, showError, Sub, T, Toggle } from '../ui';
 import type { Props } from '../ui/nav';
 import { C } from '../ui/theme';
-import { DateField } from './parts/people/DateField';
-import { StatementSheet } from './parts/people/StatementSheet';
-import { Toggle, showError } from './parts/people/bits';
-import { copyTemp, fileName, share } from './parts/people/files';
+import { StatementSheet } from '../components/people/StatementSheet';
+import { copyTemp, fileName, share } from '../data/files';
 import {
   buildStatement,
   paidFor,
+  type Period,
   periodRange,
   splitPages,
   statementHtml,
-  type Period,
   type StatementPage,
-} from './parts/people/statement';
+} from '../reports/statement';
 
 /** Laid out at exactly 1080 real pixels, so nothing is stretched. Sizes inside are for a 360 wide page. */
 const WIDTH = 1080 / PixelRatio.get();

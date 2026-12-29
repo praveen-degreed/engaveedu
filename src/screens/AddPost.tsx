@@ -4,12 +4,10 @@ import { today } from '../data/format';
 import { deletePhoto, getPhoto, photoUri } from '../data/photos';
 import { stagesOf } from '../data/stages';
 import { addPost, useData } from '../data/store';
-import { Btn, Card, Chips, Field, Head, IconBtn, Page, Sub } from '../ui/kit';
+import { Btn, Card, Chips, DateField, Field, Head, IconBtn, Page, showError, Sub } from '../ui';
 import { useLeaveGuard } from '../ui/leave';
 import type { Props } from '../ui/nav';
 import { C } from '../ui/theme';
-import { DateField } from './parts/people/DateField';
-import { showError } from './parts/people/bits';
 
 const drop = (names: string[]) => {
   for (const x of names)

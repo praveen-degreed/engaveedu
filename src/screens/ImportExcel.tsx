@@ -9,12 +9,11 @@ import { hasReceived, takeReceived } from '../excel/received';
 import type { FieldKey, ImportResult, Problem, SheetInfo } from '../excel/api';
 import { Line, Pic } from '../icons/Icon';
 import type { PicName } from '../icons/names';
-import { Btn, Card, Head, KV, Page, Row, Sheet, Sub, T, Tag } from '../ui/kit';
+import { Btn, Busy, Card, Head, KV, Page, Row, Sheet, showError, Sub, T, Tag, Toggle } from '../ui';
 import type { Props } from '../ui/nav';
 import { C } from '../ui/theme';
-import { Busy, Toggle, showError } from './parts/people/bits';
-import { XLSX, letScreenDraw, share, writeTemp } from './parts/people/files';
-import { findSame, rowsToLoad } from './parts/people/importRows';
+import { letScreenDraw, share, writeTemp, XLSX } from '../data/files';
+import { findSame, rowsToLoad } from '../excel/importRows';
 
 const FIELDS: { key: FieldKey; label: string; must?: boolean }[] = [
   { key: 'date', label: 'Date', must: true },
@@ -95,6 +94,8 @@ export function ImportExcel({ navigation, route }: Props<'ImportExcel'>) {
   const sent = route.params?.sent;
   useEffect(() => {
     if (!busy && hasReceived()) void read(takeReceived);
+    // Only a new file or the end of a save may start this, not every new `read`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sent, busy]);
   const template = () =>
     work('Making the template', 'Could not make the template', async () =>

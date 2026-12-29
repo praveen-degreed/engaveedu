@@ -1,6 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import React, { useMemo } from 'react';
-import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { statusLine, useBackup } from '../backup/manager';
 import { dateShort, rupees, today } from '../data/format';
 import { payments, totalSpent } from '../data/ledger';
@@ -9,12 +9,12 @@ import { stageTotals } from '../data/stages';
 import { useCurrentHouse, useData } from '../data/store';
 import { HouseArt, Line, Pic } from '../icons/Icon';
 import { categoryIcon } from '../icons/names';
-import { Btn, Card, Empty, Head, Hero, HeroScroll, IconBtn, Row, Sub, T } from '../ui/kit';
-import { openTab, type Nav } from '../ui/nav';
+import { Btn, Card, Empty, Head, Hero, HeroScroll, IconBtn, Row, Sub, T } from '../ui';
+import { type Nav, openTab } from '../ui/nav';
 import { C } from '../ui/theme';
-import { StageStrip } from './parts/house/StageStrip';
-import { EntryRow } from './parts/money/EntryRow';
-import { personIcon } from './parts/money/util';
+import { StageStrip } from '../components/house/StageStrip';
+import { EntryRow } from '../components/money/EntryRow';
+import { personIcon } from '../data/people';
 
 const DUE = 3;
 export function Home() {

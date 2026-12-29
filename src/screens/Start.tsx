@@ -19,12 +19,19 @@ import { addHouse, EMPTY, getData, saveHouse, switchHouse, useData } from '../da
 import { writeTemplate } from '../excel';
 import { HouseArt, Line, Pic } from '../icons/Icon';
 import type { PicName } from '../icons/names';
-import { Btn, Card, Field, Row, Sheet, Sub, T } from '../ui/kit';
+import { Btn, Card, Field, Row, saveFailed, Sheet, Sub, T } from '../ui';
 import type { Props } from '../ui/nav';
 import { C } from '../ui/theme';
-import { cleanName, parseNumber, saveFailed } from './parts/money/util';
+import { cleanName, parseNumber } from '../data/input';
 
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+type ChoiceId = 'empty' | 'excel' | 'template';
+const CHOICES: { id: ChoiceId; icon: PicName; title: string; sub: string }[] = [
+  { id: 'empty', icon: 'site', title: 'Start empty', sub: 'Add your first payment' },
+  { id: 'excel', icon: 'sheet', title: 'Load my Excel', sub: 'From this phone or Google Drive' },
+  { id: 'template', icon: 'bill', title: 'Use our template', sub: 'Fill it in, then load it' },
+];
+
 export function Start({ navigation, route }: Props<'Start'>) {
   /** One more house: it is made only when its name is given, so leaving this page changes nothing. */
   const [adding, setAdding] = useState(!!route.params?.add);
@@ -108,11 +115,7 @@ export function Start({ navigation, route }: Props<'Start'>) {
         Alert.alert('Could not make the template', 'Check that your phone has free space, then try again.');
       }
     });
-  const choices: { icon: PicName; title: string; sub: string; go: () => void; main?: boolean }[] = [
-    { icon: 'site', title: 'Start empty', sub: 'Add your first payment', go: () => finish(false), main: true },
-    { icon: 'sheet', title: 'Load my Excel', sub: 'From this phone or Google Drive', go: () => finish(true) },
-    { icon: 'bill', title: 'Use our template', sub: 'Fill it in, then load it', go: () => setTemplate(true) },
-  ];
+  const choose = (id: ChoiceId) => (id === 'template' ? setTemplate(true) : finish(id === 'excel'));
   return (
     <KeyboardAvoidingView behavior="padding" style={s.dark}>
       {front && <StatusBar style="light" />}
@@ -168,14 +171,14 @@ export function Start({ navigation, route }: Props<'Start'>) {
             </>
           ) : (
             <>
-              {choices.map((c) => (
+              {CHOICES.map((c) => (
                 <Pressable
-                  key={c.title}
+                  key={c.id}
                   disabled={busy}
-                  onPress={c.go}
+                  onPress={() => choose(c.id)}
                   accessibilityRole="button"
                   accessibilityLabel={`${c.title}. ${c.sub}`}
-                  style={({ pressed }) => [s.choice, c.main && s.main, pressed && { opacity: 0.6 }]}
+                  style={({ pressed }) => [s.choice, c.id === 'empty' && s.main, pressed && { opacity: 0.6 }]}
                 >
                   <Pic name={c.icon} size={52} />
                   <View style={{ flex: 1 }}>
