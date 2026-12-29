@@ -1,0 +1,13 @@
+# generated or copied in
+android
+ios
+node_modules
+signing
+components/ui
+src/icons/art.ts
+nativewind-env.d.ts
+react-native-css-env.d.ts
+expo-env.d.ts
+package-lock.json
+docs
+*.md

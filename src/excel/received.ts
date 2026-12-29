@@ -8,5 +8,9 @@ export async function takeReceived(): Promise<{ name: string; bytes: Uint8Array 
     const file = (await getResolvedSharedPayloadsAsync()).find((p) => p.contentUri && p.contentType === 'file');
     if (!file?.contentUri) throw new Error();
     return { name: file.originalName || 'Excel', bytes: await new File(file.contentUri).bytes() };
-  } catch { throw new Error('Send it again from the other app, as an Excel file.'); } finally { clearSharedPayloads(); }
+  } catch {
+    throw new Error('Send it again from the other app, as an Excel file.');
+  } finally {
+    clearSharedPayloads();
+  }
 }

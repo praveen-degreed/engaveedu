@@ -6,11 +6,27 @@ import { DEFAULT_CATEGORIES } from '../src/data/seed';
 import type { AppData, Entry, EntryKind, Method, Person, PersonKind } from '../src/data/types';
 import { writeWorkbook } from '../src/excel';
 
-const people: Person[] = ([
-  ['Ravi Builders', 'work', 'main'], ['Selvam', 'work', 'electrician'], ['Anbu Tiles', 'work', 'tiles'], ['Mani Painters', 'work', 'painter'],
-  ['Sri Lakshmi Steels', 'material', ''], ['Annai Cements', 'material', ''], ['Vetri Blue Metals', 'material', ''], ['Kumaran Bricks', 'material', ''],
-  ['Arivu Architects', 'service', ''],
-] as [string, PersonKind, string][]).map(([name, kind, trade], i) => ({ id: `p${i}`, name, kind, trade, phone: '', deal: null, createdAt: '2026-06-01T00:00:00.000Z' }));
+const people: Person[] = (
+  [
+    ['Ravi Builders', 'work', 'main'],
+    ['Selvam', 'work', 'electrician'],
+    ['Anbu Tiles', 'work', 'tiles'],
+    ['Mani Painters', 'work', 'painter'],
+    ['Sri Lakshmi Steels', 'material', ''],
+    ['Annai Cements', 'material', ''],
+    ['Vetri Blue Metals', 'material', ''],
+    ['Kumaran Bricks', 'material', ''],
+    ['Arivu Architects', 'service', ''],
+  ] as [string, PersonKind, string][]
+).map(([name, kind, trade], i) => ({
+  id: `p${i}`,
+  name,
+  kind,
+  trade,
+  phone: '',
+  deal: null,
+  createdAt: '2026-06-01T00:00:00.000Z',
+}));
 
 const rows: [string, string, string, number, Method, string, EntryKind?][] = [
   ['2026-06-03', 'Building plan and elevation', 'Design', 45000, 'Bank', 'Arivu Architects'],
@@ -39,10 +55,40 @@ const rows: [string, string, string, number, Method, string, EntryKind?][] = [
   ['2026-12-24', 'Cement 60 bags', 'Cement', 24600, 'GPay', 'Annai Cements'],
 ];
 const entries: Entry[] = rows.map(([date, description, category, amount, method, who, kind = 'payment'], i) => ({
-  id: `e${i}`, kind, date, description, category, amount, method, personId: people.find((p) => p.name === who)!.id, note: '', photos: [], createdAt: `${date}T09:00:00.000Z`, updatedAt: '',
+  id: `e${i}`,
+  kind,
+  date,
+  description,
+  category,
+  amount,
+  method,
+  personId: people.find((p) => p.name === who)!.id,
+  note: '',
+  photos: [],
+  createdAt: `${date}T09:00:00.000Z`,
+  updatedAt: '',
 }));
-const posts = [['2026-06-12', 'Foundation started'], ['2026-08-02', 'Ground floor started'], ['2026-10-06', 'First floor started'], ['2026-12-05', 'Plastering started']]
-  .map(([date, title], i) => ({ id: `s${i}`, date, title, note: '', photos: [], isStage: true, createdAt: `${date}T10:00:00.000Z` }));
-const data: AppData = { house: { name: 'Green Villa', budget: 3500000, ready: true }, people, entries, posts, categories: DEFAULT_CATEGORIES };
+const posts = [
+  ['2026-06-12', 'Foundation started'],
+  ['2026-08-02', 'Ground floor started'],
+  ['2026-10-06', 'First floor started'],
+  ['2026-12-05', 'Plastering started'],
+].map(([date, title], i) => ({
+  id: `s${i}`,
+  date,
+  title,
+  note: '',
+  photos: [],
+  isStage: true,
+  createdAt: `${date}T10:00:00.000Z`,
+}));
+const data: AppData = {
+  house: { name: 'Green Villa', budget: 3500000, ready: true },
+  people,
+  entries,
+  posts,
+  categories: DEFAULT_CATEGORIES,
+};
 const file = process.argv[2] ?? 'sample-house.xlsx';
-writeFileSync(file, writeWorkbook(data)); console.log(`${file}: ${entries.length} entries`);
+writeFileSync(file, writeWorkbook(data));
+console.log(`${file}: ${entries.length} entries`);

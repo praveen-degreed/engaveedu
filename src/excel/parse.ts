@@ -25,13 +25,16 @@ function makeDate(y: number, m: number, d: number): string | null {
 
 /** Excel day numbers, real dates, and written dates in Indian order (day first). */
 export function parseDate(v: unknown, date1904 = false): string | null {
-  if (v instanceof Date) return isNaN(v.getTime()) ? null : makeDate(v.getUTCFullYear(), v.getUTCMonth() + 1, v.getUTCDate());
+  if (v instanceof Date)
+    return isNaN(v.getTime()) ? null : makeDate(v.getUTCFullYear(), v.getUTCMonth() + 1, v.getUTCDate());
   if (typeof v === 'number') {
     const n = date1904 ? v + 1462 : v;
     return n >= 32874 && n < 73416 ? fromSerial(n) : null; // 1990 to 2100
   }
   if (typeof v !== 'string') return null;
-  const s = v.trim().toLowerCase()
+  const s = v
+    .trim()
+    .toLowerCase()
     .replace(/^(mon|tue|wed|thu|fri|sat|sun)[a-z]*[,.\s]+/, '')
     .replace(/[t\s,]+\d{1,2}:\d{2}.*$/, '');
   let m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/.exec(s);
@@ -51,7 +54,12 @@ const SCALE: Record<string, number> = { k: 1e3, l: 1e5, c: 1e7 };
 export function parseAmount(v: unknown): number | null {
   if (typeof v === 'number') return isFinite(v) ? Math.round(v * 100) / 100 : null;
   if (typeof v !== 'string') return null;
-  let s = v.toLowerCase().replace(/[\s\u00a0]/g, '').replace(/₹|rs\.?|inr|rupees?/g, '').replace(/\/[-=]?$/, '').replace(/[−–]/g, '-');
+  let s = v
+    .toLowerCase()
+    .replace(/[\s\u00a0]/g, '')
+    .replace(/₹|rs\.?|inr|rupees?/g, '')
+    .replace(/\/[-=]?$/, '')
+    .replace(/[−–]/g, '-');
   const minus = /^\(.*\)$/.test(s) || /^-|-$/.test(s);
   s = s.replace(/^[(-]+|[)-]+$/g, '');
   const m = /^(\d+|\d{1,3}(?:,\d{2,3})*,\d{3})?(\.\d+)?(k|l|lakhs?|lacs?|crores?|cr)?$/.exec(s);
