@@ -28,7 +28,8 @@ const cut = walls(18);
 const house = `<path d="${full.side}" fill="url(#side)"/><path d="${full.front}" fill="url(#wall)"/><path d="${slabs}" fill="#fff"/><path d="${windows}" fill="url(#gold)"/><path d="${door}" fill="#16337A"/>`;
 const mono = `<path d="${cut.side}" fill="#fff" opacity=".55"/><path fill-rule="evenodd" d="${cut.front}${windows}${door}" fill="#fff"/><path d="${slabs}" fill="#fff"/>`;
 const at = (scale, art) => `<g transform="translate(512 ${512 - 9.5 * scale}) scale(${scale})">${art}</g>`;
-const svg = (body) => `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">${defs}${body}</svg>`;
+const svg = (body) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">${defs}${body}</svg>`;
 const square = '<rect width="1024" height="1024" fill="url(#bg)"/>';
 const tile = '<rect width="1024" height="1024" rx="224" fill="url(#bg)"/>';
 
@@ -49,7 +50,21 @@ for (const [name, [content, size]] of Object.entries(files)) {
   const shot = join(profile, 'shot.png');
   writeFileSync(src, content);
   // On a busy Mac Chrome can write the picture and then exit with an error while closing, so the picture decides.
-  const run = spawnSync(chrome, ['--headless', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', '--default-background-color=00000000', '--window-size=1024,1024', `--user-data-dir=${profile}`, `--screenshot=${shot}`, `file://${src}`], { encoding: 'utf8', timeout: 60000 });
+  const run = spawnSync(
+    chrome,
+    [
+      '--headless',
+      '--disable-gpu',
+      '--hide-scrollbars',
+      '--force-device-scale-factor=1',
+      '--default-background-color=00000000',
+      '--window-size=1024,1024',
+      `--user-data-dir=${profile}`,
+      `--screenshot=${shot}`,
+      `file://${src}`,
+    ],
+    { encoding: 'utf8', timeout: 60000 },
+  );
   if (!existsSync(shot)) throw new Error(`${name} was not rendered: ${run.error ?? run.stderr}`);
   if (size !== 1024) execFileSync('sips', ['-z', String(size), String(size), shot], { stdio: 'ignore' });
   copyFileSync(shot, png);

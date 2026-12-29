@@ -6,7 +6,10 @@ export function KeyboardSpace() {
   useEffect(() => {
     const a = Keyboard.addListener('keyboardDidShow', (e) => setH(e.endCoordinates.height));
     const b = Keyboard.addListener('keyboardDidHide', () => setH(0));
-    return () => { a.remove(); b.remove(); };
+    return () => {
+      a.remove();
+      b.remove();
+    };
   }, []);
   return <View style={{ height: h }} />;
 }

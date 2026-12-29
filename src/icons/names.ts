@@ -1,12 +1,90 @@
 /** Picture icons (coloured objects). */
-export type PicName = 'labour'|'steel'|'sand'|'bricks'|'cement'|'wood'|'electric'|'truck'|'tea'|'paint'|'other'|'sheet'|'camera'|'wallet'|'bill'|'check'|'people'|'cloud'|'phone'|'lock'|'invite'|'site'|'tiles'|'roller'|'plumber'|'mason'|'carpenter'|'centring'|'welder'|'water'|'ceiling'|'interior';
+export type PicName =
+  | 'labour'
+  | 'steel'
+  | 'sand'
+  | 'bricks'
+  | 'cement'
+  | 'wood'
+  | 'electric'
+  | 'truck'
+  | 'tea'
+  | 'paint'
+  | 'other'
+  | 'sheet'
+  | 'camera'
+  | 'wallet'
+  | 'bill'
+  | 'check'
+  | 'people'
+  | 'cloud'
+  | 'phone'
+  | 'lock'
+  | 'invite'
+  | 'site'
+  | 'tiles'
+  | 'roller'
+  | 'plumber'
+  | 'mason'
+  | 'carpenter'
+  | 'centring'
+  | 'welder'
+  | 'water'
+  | 'ceiling'
+  | 'interior';
 /** Line icons for controls. */
-export type LineName = 'home'|'list'|'plus'|'users'|'site'|'back'|'bell'|'search'|'call'|'tick'|'cross'|'more'|'right'|'down'|'erase';
-const CAT: Record<string, PicName> = { Labour:'labour', Steel:'steel', 'Aggregates & M-Sand':'sand', Bricks:'bricks', 'Borewell & Electrical':'electric', 'Other Materials':'other', Cement:'cement', 'Cement & Steel (Mixed)':'cement', 'Equipment & Transport':'truck', Centring:'centring', 'Waterproofing & Chemicals':'water', Paint:'paint', Refreshments:'tea', Plumbing:'plumber', Design:'site', Electrical:'electric', Woodwork:'wood', Interior:'interior', Painting:'roller', 'Tiles & Marbles':'tiles', Plumber:'plumber' };
+export type LineName =
+  | 'home'
+  | 'list'
+  | 'plus'
+  | 'users'
+  | 'site'
+  | 'back'
+  | 'bell'
+  | 'search'
+  | 'call'
+  | 'tick'
+  | 'cross'
+  | 'more'
+  | 'right'
+  | 'down'
+  | 'erase';
+const CAT: Record<string, PicName> = {
+  Labour: 'labour',
+  Steel: 'steel',
+  'Aggregates & M-Sand': 'sand',
+  Bricks: 'bricks',
+  'Borewell & Electrical': 'electric',
+  'Other Materials': 'other',
+  Cement: 'cement',
+  'Cement & Steel (Mixed)': 'cement',
+  'Equipment & Transport': 'truck',
+  Centring: 'centring',
+  'Waterproofing & Chemicals': 'water',
+  Paint: 'paint',
+  Refreshments: 'tea',
+  Plumbing: 'plumber',
+  Design: 'site',
+  Electrical: 'electric',
+  Woodwork: 'wood',
+  Interior: 'interior',
+  Painting: 'roller',
+  'Tiles & Marbles': 'tiles',
+  Plumber: 'plumber',
+};
 export const categoryIcon = (c: string): PicName => CAT[c] ?? 'other';
 export const TRADES: { id: string; label: string; icon: PicName; category: string }[] = [
-  { id:'main', label:'Main contractor', icon:'labour', category:'Labour' }, { id:'mason', label:'Mason', icon:'mason', category:'Labour' }, { id:'centring', label:'Centring', icon:'centring', category:'Centring' },
-  { id:'barbender', label:'Bar bender', icon:'steel', category:'Labour' }, { id:'electrician', label:'Electrician', icon:'electric', category:'Electrical' }, { id:'plumber', label:'Plumber', icon:'plumber', category:'Plumber' },
-  { id:'carpenter', label:'Carpenter', icon:'carpenter', category:'Woodwork' }, { id:'tiles', label:'Tile layer', icon:'tiles', category:'Tiles & Marbles' }, { id:'painter', label:'Painter', icon:'roller', category:'Painting' },
-  { id:'welder', label:'Grill, gate', icon:'welder', category:'Other Materials' }, { id:'waterproof', label:'Waterproofing', icon:'water', category:'Waterproofing & Chemicals' }, { id:'ceiling', label:'False ceiling', icon:'ceiling', category:'Interior' }, { id:'interior', label:'Interior', icon:'interior', category:'Interior' },
+  { id: 'main', label: 'Main contractor', icon: 'labour', category: 'Labour' },
+  { id: 'mason', label: 'Mason', icon: 'mason', category: 'Labour' },
+  { id: 'centring', label: 'Centring', icon: 'centring', category: 'Centring' },
+  { id: 'barbender', label: 'Bar bender', icon: 'steel', category: 'Labour' },
+  { id: 'electrician', label: 'Electrician', icon: 'electric', category: 'Electrical' },
+  { id: 'plumber', label: 'Plumber', icon: 'plumber', category: 'Plumber' },
+  { id: 'carpenter', label: 'Carpenter', icon: 'carpenter', category: 'Woodwork' },
+  { id: 'tiles', label: 'Tile layer', icon: 'tiles', category: 'Tiles & Marbles' },
+  { id: 'painter', label: 'Painter', icon: 'roller', category: 'Painting' },
+  { id: 'welder', label: 'Grill, gate', icon: 'welder', category: 'Other Materials' },
+  { id: 'waterproof', label: 'Waterproofing', icon: 'water', category: 'Waterproofing & Chemicals' },
+  { id: 'ceiling', label: 'False ceiling', icon: 'ceiling', category: 'Interior' },
+  { id: 'interior', label: 'Interior', icon: 'interior', category: 'Interior' },
 ];

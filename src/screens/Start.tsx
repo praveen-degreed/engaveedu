@@ -3,7 +3,17 @@ import { useIsFocused } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import * as Sharing from 'expo-sharing';
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert, BackHandler, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type ViewStyle } from 'react-native';
+import {
+  Alert,
+  BackHandler,
+  KeyboardAvoidingView,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+  type ViewStyle,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { addHouse, EMPTY, getData, saveHouse, switchHouse, useData } from '../data/store';
 import { writeTemplate } from '../excel';
@@ -18,70 +28,205 @@ const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 export function Start({ navigation, route }: Props<'Start'>) {
   /** One more house: it is made only when its name is given, so leaving this page changes nothing. */
   const [adding, setAdding] = useState(!!route.params?.add);
-  const front = useIsFocused(); const { house } = useData(); const i = useSafeAreaInsets(); const { width } = useWindowDimensions();
+  const front = useIsFocused();
+  const { house } = useData();
+  const i = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   const [step, setStep] = useState<'name' | 'choose'>('name');
-  const [name, setName] = useState(adding ? '' : house.name); const [budget, setBudget] = useState(!adding && house.budget ? String(house.budget) : '');
-  const [tried, setTried] = useState(false); const [busy, setBusy] = useState(false); const [template, setTemplate] = useState(false); const lock = useRef(false);
+  const [name, setName] = useState(adding ? '' : house.name);
+  const [budget, setBudget] = useState(!adding && house.budget ? String(house.budget) : '');
+  const [tried, setTried] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [template, setTemplate] = useState(false);
+  const lock = useRef(false);
   useEffect(() => {
     if (step !== 'choose' || template) return;
-    const b = BackHandler.addEventListener('hardwareBackPress', () => { setStep('name'); return true; });
+    const b = BackHandler.addEventListener('hardwareBackPress', () => {
+      setStep('name');
+      return true;
+    });
     return () => b.remove();
   }, [step, template]);
 
   const amount = budget.trim() ? parseNumber(budget) : 0;
   const nameError = cleanName(name) ? undefined : 'Type a name for your house, for example the street or area.';
   const budgetError = amount === null ? 'Type the budget in numbers only, or leave it empty.' : undefined;
-  const once = async (work: () => Promise<void>) => { if (lock.current) return; lock.current = true; setBusy(true); try { await work(); } finally { lock.current = false; setBusy(false); } };
-  const next = () => {
-    setTried(true); if (nameError || amount === null) return;
-    void once(async () => { try { const h = { name: cleanName(name), budget: amount }; if (adding) { await switchHouse((await addHouse({ ...EMPTY, house: { ...h, ready: true } })).id); setAdding(false); } else await saveHouse(h); setStep('choose'); } catch { saveFailed(); } });
-  };
-  const finish = (load: boolean) => void once(async () => {
-    try { await saveHouse({ ready: true }); } catch { saveFailed(); return; }
-    setTemplate(false);
-    navigation.reset(load ? { index: 1, routes: [{ name: 'Tabs' }, { name: 'ImportExcel' }] } : { index: 0, routes: [{ name: 'Tabs' }] });
-  });
-  const getTemplate = () => void once(async () => {
+  const once = async (work: () => Promise<void>) => {
+    if (lock.current) return;
+    lock.current = true;
+    setBusy(true);
     try {
-      if (!(await Sharing.isAvailableAsync())) { Alert.alert('Sharing is not available', 'This phone has no app that can save or send files.'); return; }
-      const f = new File(Paths.cache, 'EngaVeedu template.xlsx');
-      f.create({ overwrite: true }); await f.write(writeTemplate(getData().categories));
-      await Sharing.shareAsync(f.uri, { mimeType: XLSX, dialogTitle: 'Save or send the template' });
-    } catch { Alert.alert('Could not make the template', 'Check that your phone has free space, then try again.'); }
-  });
+      await work();
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  };
+  const next = () => {
+    setTried(true);
+    if (nameError || amount === null) return;
+    void once(async () => {
+      try {
+        const h = { name: cleanName(name), budget: amount };
+        if (adding) {
+          await switchHouse((await addHouse({ ...EMPTY, house: { ...h, ready: true } })).id);
+          setAdding(false);
+        } else await saveHouse(h);
+        setStep('choose');
+      } catch {
+        saveFailed();
+      }
+    });
+  };
+  const finish = (load: boolean) =>
+    void once(async () => {
+      try {
+        await saveHouse({ ready: true });
+      } catch {
+        saveFailed();
+        return;
+      }
+      setTemplate(false);
+      navigation.reset(
+        load
+          ? { index: 1, routes: [{ name: 'Tabs' }, { name: 'ImportExcel' }] }
+          : { index: 0, routes: [{ name: 'Tabs' }] },
+      );
+    });
+  const getTemplate = () =>
+    void once(async () => {
+      try {
+        if (!(await Sharing.isAvailableAsync())) {
+          Alert.alert('Sharing is not available', 'This phone has no app that can save or send files.');
+          return;
+        }
+        const f = new File(Paths.cache, 'EngaVeedu template.xlsx');
+        f.create({ overwrite: true });
+        await f.write(writeTemplate(getData().categories));
+        await Sharing.shareAsync(f.uri, { mimeType: XLSX, dialogTitle: 'Save or send the template' });
+      } catch {
+        Alert.alert('Could not make the template', 'Check that your phone has free space, then try again.');
+      }
+    });
   const choices: { icon: PicName; title: string; sub: string; go: () => void; main?: boolean }[] = [
     { icon: 'site', title: 'Start empty', sub: 'Add your first payment', go: () => finish(false), main: true },
     { icon: 'sheet', title: 'Load my Excel', sub: 'From this phone or Google Drive', go: () => finish(true) },
     { icon: 'bill', title: 'Use our template', sub: 'Fill it in, then load it', go: () => setTemplate(true) },
   ];
-  return <KeyboardAvoidingView behavior="padding" style={s.dark}>{front && <StatusBar style="light" />}
-    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, paddingTop: i.top + 24 }}>
-      <View style={{ paddingHorizontal: 26, gap: 4 }}><T w="bold" size={30} color="#fff">{step === 'name' ? 'Name your house' : 'Start your house'}</T><T color={C.onNavy}>{step === 'name' ? 'You can change this later.' : 'You can load an Excel later too.'}</T></View>
-      <View style={{ flex: 1, justifyContent: 'flex-end', alignItems: 'center' }}><HouseArt width={width} /></View>
-      <View style={[s.sheet, { paddingBottom: i.bottom + 22 }]}>
-        {step === 'name' ? <>
-          <Field label="House name" value={name} onChangeText={setName} placeholder="Name of your house" maxLength={40} autoCapitalize="words" error={tried ? nameError : undefined} />
-          <Field label="Budget (optional)" value={budget} onChangeText={setBudget} placeholder="₹ Add it now or later" keyboardType="decimal-pad" maxLength={16} error={tried ? budgetError : undefined} />
-          <Btn title="Next" onPress={next} busy={busy} />
-          {route.params?.add ? <Pressable onPress={navigation.goBack} accessibilityRole="button" style={s.link}><T w="semi" size={14} color={C.blue}>Cancel</T></Pressable> : <Pressable onPress={() => navigation.navigate('Backup', { fresh: true })} accessibilityRole="button" style={s.link}><T w="semi" size={14} color={C.blue}>I already have a backup in Google Drive</T></Pressable>}
-        </> : <>
-          {choices.map((c) => <Pressable key={c.title} disabled={busy} onPress={c.go} accessibilityRole="button" accessibilityLabel={`${c.title}. ${c.sub}`} style={({ pressed }) => [s.choice, c.main && s.main, pressed && { opacity: 0.6 }]}>
-            <Pic name={c.icon} size={52} /><View style={{ flex: 1 }}><T w="semi" size={17}>{c.title}</T><Sub>{c.sub}</Sub></View><Line name="right" size={20} color={C.sub} /></Pressable>)}
-          <Pressable onPress={() => setStep('name')} accessibilityRole="button" style={s.link}><T w="semi" size={14} color={C.blue}>Change the name or budget</T></Pressable>
-        </>}
-      </View>
-    </ScrollView>
-    <Sheet open={template} onClose={() => setTemplate(false)} title="Excel template">
-      <Card pad={4} style={{ paddingHorizontal: 14 }}><Row icon="sheet" title="1. Get the template" sub="Lists to pick from are built in" /><Row icon="people" title="2. Fill it in" sub="One row for each payment" /><Row icon="check" title="3. Load it back" sub="You check it before saving" last /></Card>
-      <Btn title="Get the template" onPress={getTemplate} busy={busy} />
-      <Btn title="Load the filled file" kind="soft" onPress={() => finish(true)} busy={busy} />
-      <Btn title="Open my house, load it later" kind="soft" onPress={() => finish(false)} busy={busy} />
-    </Sheet>
-  </KeyboardAvoidingView>;
+  return (
+    <KeyboardAvoidingView behavior="padding" style={s.dark}>
+      {front && <StatusBar style="light" />}
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, paddingTop: i.top + 24 }}>
+        <View style={{ paddingHorizontal: 26, gap: 4 }}>
+          <T w="bold" size={30} color="#fff">
+            {step === 'name' ? 'Name your house' : 'Start your house'}
+          </T>
+          <T color={C.onNavy}>{step === 'name' ? 'You can change this later.' : 'You can load an Excel later too.'}</T>
+        </View>
+        <View style={{ flex: 1, justifyContent: 'flex-end', alignItems: 'center' }}>
+          <HouseArt width={width} />
+        </View>
+        <View style={[s.sheet, { paddingBottom: i.bottom + 22 }]}>
+          {step === 'name' ? (
+            <>
+              <Field
+                label="House name"
+                value={name}
+                onChangeText={setName}
+                placeholder="Name of your house"
+                maxLength={40}
+                autoCapitalize="words"
+                error={tried ? nameError : undefined}
+              />
+              <Field
+                label="Budget (optional)"
+                value={budget}
+                onChangeText={setBudget}
+                placeholder="₹ Add it now or later"
+                keyboardType="decimal-pad"
+                maxLength={16}
+                error={tried ? budgetError : undefined}
+              />
+              <Btn title="Next" onPress={next} busy={busy} />
+              {route.params?.add ? (
+                <Pressable onPress={navigation.goBack} accessibilityRole="button" style={s.link}>
+                  <T w="semi" size={14} color={C.blue}>
+                    Cancel
+                  </T>
+                </Pressable>
+              ) : (
+                <Pressable
+                  onPress={() => navigation.navigate('Backup', { fresh: true })}
+                  accessibilityRole="button"
+                  style={s.link}
+                >
+                  <T w="semi" size={14} color={C.blue}>
+                    I already have a backup in Google Drive
+                  </T>
+                </Pressable>
+              )}
+            </>
+          ) : (
+            <>
+              {choices.map((c) => (
+                <Pressable
+                  key={c.title}
+                  disabled={busy}
+                  onPress={c.go}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${c.title}. ${c.sub}`}
+                  style={({ pressed }) => [s.choice, c.main && s.main, pressed && { opacity: 0.6 }]}
+                >
+                  <Pic name={c.icon} size={52} />
+                  <View style={{ flex: 1 }}>
+                    <T w="semi" size={17}>
+                      {c.title}
+                    </T>
+                    <Sub>{c.sub}</Sub>
+                  </View>
+                  <Line name="right" size={20} color={C.sub} />
+                </Pressable>
+              ))}
+              <Pressable onPress={() => setStep('name')} accessibilityRole="button" style={s.link}>
+                <T w="semi" size={14} color={C.blue}>
+                  Change the name or budget
+                </T>
+              </Pressable>
+            </>
+          )}
+        </View>
+      </ScrollView>
+      <Sheet open={template} onClose={() => setTemplate(false)} title="Excel template">
+        <Card pad={4} style={{ paddingHorizontal: 14 }}>
+          <Row icon="sheet" title="1. Get the template" sub="Lists to pick from are built in" />
+          <Row icon="people" title="2. Fill it in" sub="One row for each payment" />
+          <Row icon="check" title="3. Load it back" sub="You check it before saving" last />
+        </Card>
+        <Btn title="Get the template" onPress={getTemplate} busy={busy} />
+        <Btn title="Load the filled file" kind="soft" onPress={() => finish(true)} busy={busy} />
+        <Btn title="Open my house, load it later" kind="soft" onPress={() => finish(false)} busy={busy} />
+      </Sheet>
+    </KeyboardAvoidingView>
+  );
 }
 const s = StyleSheet.create({
-  dark: { flex: 1, backgroundColor: C.navy, experimental_backgroundImage: `linear-gradient(200deg, #2C5BD0 0%, ${C.mid} 42%, ${C.deep} 100%)` } as ViewStyle,
+  dark: {
+    flex: 1,
+    backgroundColor: C.navy,
+    experimental_backgroundImage: `linear-gradient(200deg, #2C5BD0 0%, ${C.mid} 42%, ${C.deep} 100%)`,
+  } as ViewStyle,
   sheet: { backgroundColor: '#fff', borderTopLeftRadius: 32, borderTopRightRadius: 32, padding: 22, gap: 14 },
-  choice: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: '#F0F4FC', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 12, borderWidth: 2, borderColor: 'transparent' }, main: { backgroundColor: C.pick, borderColor: C.blue },
+  choice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    backgroundColor: '#F0F4FC',
+    borderRadius: 20,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  main: { backgroundColor: C.pick, borderColor: C.blue },
   link: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
 });

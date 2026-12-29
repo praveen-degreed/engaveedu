@@ -21,8 +21,14 @@ export const sameName = (a: string, b: string) => cleanName(a).toLowerCase() ===
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 /** Built from local numbers: new Date('YYYY-MM-DD') would be read as UTC and can land on the day before. */
-export const localDate = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
-export const yesterday = () => { const d = new Date(); return isoDate(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1)); };
+export const localDate = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d);
+};
+export const yesterday = () => {
+  const d = new Date();
+  return isoDate(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1));
+};
 export function dayLabel(iso: string): string {
   const now = today();
   if (iso === now) return 'Today';
@@ -30,14 +36,27 @@ export function dayLabel(iso: string): string {
   return `${DAYS[localDate(iso).getDay()]} ${iso.slice(0, 4) === now.slice(0, 4) ? dateShort(iso) : dateLong(iso)}`;
 }
 
-export const personIcon = (p: Person): PicName => TRADES.find((t) => t.id === p.trade)?.icon ?? ({ work: 'labour', material: 'bricks', service: 'truck' } as const)[p.kind];
-export const personSub = (p: Person) => TRADES.find((t) => t.id === p.trade)?.label ?? { work: 'Work', material: 'Material', service: 'Service' }[p.kind];
+export const personIcon = (p: Person): PicName =>
+  TRADES.find((t) => t.id === p.trade)?.icon ??
+  ({ work: 'labour', material: 'bricks', service: 'truck' } as const)[p.kind];
+export const personSub = (p: Person) =>
+  TRADES.find((t) => t.id === p.trade)?.label ?? { work: 'Work', material: 'Material', service: 'Service' }[p.kind];
 
 /** Deletes photo files that no saved entry or site post uses. Safe to call with files that are still in use. */
 export function dropUnusedPhotos(names: Iterable<string>) {
   const d = getData();
   const used = new Set([...d.entries, ...d.posts].flatMap((x) => x.photos));
-  for (const n of names) if (!used.has(n)) { try { deletePhoto(n); } catch { /* a leftover file does no harm */ } }
+  for (const n of names)
+    if (!used.has(n)) {
+      try {
+        deletePhoto(n);
+      } catch {
+        /* a leftover file does no harm */
+      }
+    }
 }
-export const say = (text: string) => { if (Platform.OS === 'android') ToastAndroid.show(text, ToastAndroid.SHORT); };
-export const saveFailed = (what = 'Nothing was changed. Check that your phone has free space, then try again.') => Alert.alert('Could not save', what);
+export const say = (text: string) => {
+  if (Platform.OS === 'android') ToastAndroid.show(text, ToastAndroid.SHORT);
+};
+export const saveFailed = (what = 'Nothing was changed. Check that your phone has free space, then try again.') =>
+  Alert.alert('Could not save', what);

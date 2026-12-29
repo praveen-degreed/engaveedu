@@ -9,4 +9,8 @@ export function typeDigit(amount: string, k: Digit, replace = false): string {
   return a === '0' ? k : a + k;
 }
 /** "25000." is shown as ₹25,000. while it is being typed. */
-export function showAmount(a: string): string { if (!a) return '₹0'; const [i, f] = a.split('.'); return `${rupees(Number(i))}${f === undefined ? '' : `.${f}`}`; }
+export function showAmount(a: string): string {
+  if (!a) return '₹0';
+  const [i, f] = a.split('.');
+  return `${rupees(Number(i))}${f === undefined ? '' : `.${f}`}`;
+}

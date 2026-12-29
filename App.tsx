@@ -42,36 +42,128 @@ import { startBackups } from './src/backup/manager';
 Splash.preventAutoHideAsync().catch(() => {});
 const Stack = createNativeStackNavigator<Routes>();
 const Tab = createBottomTabNavigator();
-const theme = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: C.ground, primary: C.blue, text: C.ink } };
+const theme = {
+  ...DefaultTheme,
+  colors: { ...DefaultTheme.colors, background: C.ground, primary: C.blue, text: C.ink },
+};
 const TABS: Record<string, LineName> = { Home: 'home', Entries: 'list', People: 'users', House: 'site' };
 
 function TabBar({ state, navigation }: BottomTabBarProps) {
   const i = useSafeAreaInsets();
   const tab = (n: number) => {
-    const r = state.routes[n]; const on = state.index === n; const color = on ? C.blue : '#6B789A';
-    return <Pressable key={r.key} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={r.name} style={{ flex: 1, height: 58, alignItems: 'center', justifyContent: 'center', gap: 2 }}
-      onPress={() => { const e = navigation.emit({ type: 'tabPress', target: r.key, canPreventDefault: true }); if (!on && !e.defaultPrevented) navigation.navigate(r.name); }}><Line name={TABS[r.name]} size={25} color={color} /><T w="semi" size={12} color={color}>{r.name}</T></Pressable>;
+    const r = state.routes[n];
+    const on = state.index === n;
+    const color = on ? C.blue : '#6B789A';
+    return (
+      <Pressable
+        key={r.key}
+        accessibilityRole="tab"
+        accessibilityState={{ selected: on }}
+        accessibilityLabel={r.name}
+        style={{ flex: 1, height: 58, alignItems: 'center', justifyContent: 'center', gap: 2 }}
+        onPress={() => {
+          const e = navigation.emit({ type: 'tabPress', target: r.key, canPreventDefault: true });
+          if (!on && !e.defaultPrevented) navigation.navigate(r.name);
+        }}
+      >
+        <Line name={TABS[r.name]} size={25} color={color} />
+        <T w="semi" size={12} color={color}>
+          {r.name}
+        </T>
+      </Pressable>
+    );
   };
-  return <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingTop: 6, paddingHorizontal: 8, paddingBottom: i.bottom + 6, elevation: 16, shadowColor: C.navy }}>
-    {tab(0)}{tab(1)}
-    <Pressable accessibilityRole="button" accessibilityLabel="Add entry" onPress={() => navigation.navigate('AddEntry')} style={({ pressed }) => ({ width: 64, height: 64, borderRadius: 22, marginTop: -34, marginHorizontal: 6, backgroundColor: pressed ? C.mid : C.blue, alignItems: 'center', justifyContent: 'center', elevation: 6 })}><Line name="plus" size={32} color="#fff" /></Pressable>
-    {tab(2)}{tab(3)}</View>;
+  return (
+    <View
+      style={{
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        bottom: 0,
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: '#fff',
+        borderTopLeftRadius: 28,
+        borderTopRightRadius: 28,
+        paddingTop: 6,
+        paddingHorizontal: 8,
+        paddingBottom: i.bottom + 6,
+        elevation: 16,
+        shadowColor: C.navy,
+      }}
+    >
+      {tab(0)}
+      {tab(1)}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Add entry"
+        onPress={() => navigation.navigate('AddEntry')}
+        style={({ pressed }) => ({
+          width: 64,
+          height: 64,
+          borderRadius: 22,
+          marginTop: -34,
+          marginHorizontal: 6,
+          backgroundColor: pressed ? C.mid : C.blue,
+          alignItems: 'center',
+          justifyContent: 'center',
+          elevation: 6,
+        })}
+      >
+        <Line name="plus" size={32} color="#fff" />
+      </Pressable>
+      {tab(2)}
+      {tab(3)}
+    </View>
+  );
 }
-const Tabs = () => <Tab.Navigator screenOptions={{ headerShown: false }} tabBar={(p) => <TabBar {...p} />}><Tab.Screen name="Home" component={Home} /><Tab.Screen name="Entries" component={Entries} /><Tab.Screen name="People" component={People} /><Tab.Screen name="House" component={House} /></Tab.Navigator>;
+const Tabs = () => (
+  <Tab.Navigator screenOptions={{ headerShown: false }} tabBar={(p) => <TabBar {...p} />}>
+    <Tab.Screen name="Home" component={Home} />
+    <Tab.Screen name="Entries" component={Entries} />
+    <Tab.Screen name="People" component={People} />
+    <Tab.Screen name="House" component={House} />
+  </Tab.Navigator>
+);
 
 function Screens() {
   const { house } = useData();
   // Read once: Start itself moves on to Tabs when it is finished.
   const [first] = useState<keyof Routes>(house.ready ? 'Tabs' : 'Start');
-  return <Stack.Navigator initialRouteName={first} screenOptions={{ headerShown: false }}>
-    <Stack.Screen name="Start" component={Start} /><Stack.Screen name="Tabs" component={Tabs} /><Stack.Screen name="AddEntry" component={AddEntry} /><Stack.Screen name="Entry" component={EntryDetail} />
-    <Stack.Screen name="Reports" component={Reports} /><Stack.Screen name="Categories" component={Categories} /><Stack.Screen name="Person" component={Person} /><Stack.Screen name="EditPerson" component={EditPerson} />
-    <Stack.Screen name="Statement" component={Statement} /><Stack.Screen name="AddPost" component={AddPost} /><Stack.Screen name="Houses" component={Houses} /><Stack.Screen name="DeleteHouse" component={DeleteHouse} /><Stack.Screen name="Stages" component={Stages} /><Stack.Screen name="Stage" component={Stage} /><Stack.Screen name="NoStage" component={NoStage} /><Stack.Screen name="ImportExcel" component={ImportExcel} /><Stack.Screen name="Settings" component={Settings} /><Stack.Screen name="Export" component={Export} /><Stack.Screen name="Backup" component={Backup} /></Stack.Navigator>;
+  return (
+    <Stack.Navigator initialRouteName={first} screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="Start" component={Start} />
+      <Stack.Screen name="Tabs" component={Tabs} />
+      <Stack.Screen name="AddEntry" component={AddEntry} />
+      <Stack.Screen name="Entry" component={EntryDetail} />
+      <Stack.Screen name="Reports" component={Reports} />
+      <Stack.Screen name="Categories" component={Categories} />
+      <Stack.Screen name="Person" component={Person} />
+      <Stack.Screen name="EditPerson" component={EditPerson} />
+      <Stack.Screen name="Statement" component={Statement} />
+      <Stack.Screen name="AddPost" component={AddPost} />
+      <Stack.Screen name="Houses" component={Houses} />
+      <Stack.Screen name="DeleteHouse" component={DeleteHouse} />
+      <Stack.Screen name="Stages" component={Stages} />
+      <Stack.Screen name="Stage" component={Stage} />
+      <Stack.Screen name="NoStage" component={NoStage} />
+      <Stack.Screen name="ImportExcel" component={ImportExcel} />
+      <Stack.Screen name="Settings" component={Settings} />
+      <Stack.Screen name="Export" component={Export} />
+      <Stack.Screen name="Backup" component={Backup} />
+    </Stack.Navigator>
+  );
 }
 
 export default function App() {
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
-  const load = useCallback(() => { setState('loading'); loadStore().then(() => setState('ready'), () => setState('failed')); }, []);
+  const load = useCallback(() => {
+    setState('loading');
+    loadStore().then(
+      () => setState('ready'),
+      () => setState('failed'),
+    );
+  }, []);
   useEffect(load, [load]);
   useEffect(() => (state === 'ready' ? startBackups() : undefined), [state]);
   const nav = useNavigationContainerRef<Routes>();
@@ -81,11 +173,35 @@ export default function App() {
     if (getData().house.ready) nav.navigate('ImportExcel', { sent: Date.now() });
     else Alert.alert('Your Excel is ready to load', 'Name your house first, then tap Load my Excel.');
   }, [nav]);
-  useEffect(() => { const l = Linking.addEventListener('url', openReceived); return () => l.remove(); }, [openReceived]);
+  useEffect(() => {
+    const l = Linking.addEventListener('url', openReceived);
+    return () => l.remove();
+  }, [openReceived]);
   const shown = state !== 'loading';
-  useEffect(() => { if (shown) Splash.hideAsync().catch(() => {}); }, [shown]);
+  useEffect(() => {
+    if (shown) Splash.hideAsync().catch(() => {});
+  }, [shown]);
   if (!shown) return null;
-  return <GluestackUIProvider mode="light"><SafeAreaProvider><StatusBar style="dark" />
-    {state === 'failed' ? <View style={{ flex: 1, justifyContent: 'center' }}><Empty icon="lock" title="Could not open your data" text="Nothing was deleted. Free some space on the phone, then try again." action="Try again" onAction={load} /></View>
-      : <NavigationContainer ref={nav} onReady={openReceived} theme={theme}><Screens /></NavigationContainer>}</SafeAreaProvider></GluestackUIProvider>;
+  return (
+    <GluestackUIProvider mode="light">
+      <SafeAreaProvider>
+        <StatusBar style="dark" />
+        {state === 'failed' ? (
+          <View style={{ flex: 1, justifyContent: 'center' }}>
+            <Empty
+              icon="lock"
+              title="Could not open your data"
+              text="Nothing was deleted. Free some space on the phone, then try again."
+              action="Try again"
+              onAction={load}
+            />
+          </View>
+        ) : (
+          <NavigationContainer ref={nav} onReady={openReceived} theme={theme}>
+            <Screens />
+          </NavigationContainer>
+        )}
+      </SafeAreaProvider>
+    </GluestackUIProvider>
+  );
 }
