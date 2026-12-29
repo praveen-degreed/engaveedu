@@ -252,7 +252,7 @@ export function buildImport(
     const methodText = x.get('method').join(' ');
     const method = parseMethod(methodText);
     if (method === null)
-      problem('no-method', `"${methodText}" is not a payment method we know. Set GPay, Cash or Bank later.`);
+      problem('no-method', `"${methodText}" is not a payment method we know. Set GPay, PhonePe, Cash or Bank later.`);
     else if (!method && (kind ?? 'payment') === 'payment')
       problem('no-method', 'no payment method. You can set it later.');
 

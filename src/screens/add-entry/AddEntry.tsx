@@ -10,7 +10,7 @@ import { dayLabel } from '../../data/days';
 import { rupees, today } from '../../data/format';
 import { KIND_LABEL } from '../../data/ledger';
 import { addEntry, getData, updateEntry, useData } from '../../data/store';
-import type { Entry, EntryKind, Method } from '../../data/types';
+import { METHODS, type Entry, type EntryKind } from '../../data/types';
 import { Line } from '../../icons/Icon';
 import { Btn, DateSheet, Empty, Field, KeyboardSpace, Page, saveFailed, say, Segments, Sheet, Sub, T } from '../../ui';
 import type { Props } from '../../ui/nav';
@@ -40,7 +40,6 @@ const ASK: Record<EntryKind, { amount: string; who: string; saved: string }> = {
   bill: { amount: 'How much do you owe now?', who: 'Who gave the bill?', saved: ' bill from ' },
   return: { amount: 'How much was sent back?', who: 'Who took it back?', saved: ' return to ' },
 };
-const METHODS: Method[] = ['GPay', 'Cash', 'Bank'];
 
 export function AddEntry(props: Props<'AddEntry'>) {
   const p = props.route.params ?? {};
@@ -210,14 +209,15 @@ function EntryForm({ navigation, route, from }: Props<'AddEntry'> & { from?: Ent
         </View>
         <Line name="right" size={18} color={C.sub} />
       </Pressable>
-      <View style={s.chips}>
-        {f.kind === 'payment' &&
-          METHODS.map((m) => (
+      {f.kind === 'payment' && (
+        <View style={s.chips}>
+          {METHODS.map((m) => (
             <Chip key={m} label={m} on={f.method === m} onPress={() => change({ method: f.method === m ? '' : m })} />
           ))}
-        <Chip label={dayLabel(f.date)} on={f.date !== today()} onPress={() => setSheet('date')} />
-      </View>
+        </View>
+      )}
       <View style={s.chips}>
+        <Chip label={dayLabel(f.date)} on={f.date !== today()} onPress={() => setSheet('date')} />
         <Chip icon="camera" label={f.photos.length ? 'Add photo' : 'Photo'} onPress={askPhoto} />
         <Chip icon="bill" label={f.note.trim() ? 'Note added' : 'Note'} onPress={() => setSheet('note')} />
       </View>

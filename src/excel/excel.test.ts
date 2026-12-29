@@ -90,7 +90,7 @@ test('export then import gives the same entries, with bills, returns and awkward
       amount: 1000.25 + i,
       personId: ['p1', 'p2', null][i % 3],
       category: i % 2 ? '>5 "odd" & <x>' : 'Labour',
-      method: (['GPay', 'Cash', 'Bank', ''] as const)[i % 4],
+      method: (['GPay', 'PhonePe', 'Cash', 'Bank', ''] as const)[i % 5],
     }),
   );
   const bytes = writeWorkbook(data);
@@ -157,7 +157,7 @@ test('written dates and amounts', () => {
   for (const a of ['abc', '', '1.234,56', '12,5', '500 + 200', true]) assert.equal(parseAmount(a), null, String(a));
   assert.deepEqual(
     ['upi', 'G Pay', 'PhonePe', 'by cash', 'NEFT', 'Bank transfer', 'cheque', '', 'gold'].map(parseMethod),
-    ['GPay', 'GPay', 'GPay', 'Cash', 'Bank', 'Bank', 'Bank', '', null],
+    ['GPay', 'GPay', 'PhonePe', 'Cash', 'Bank', 'Bank', 'Bank', '', null],
   );
 });
 
@@ -182,7 +182,7 @@ test('unfamiliar headings, totals, blanks and bad rows', () => {
   assert.deepEqual(s.mapping, { date: [1], description: [2], person: [3], amount: [6], method: [7], note: [8] });
   const r = buildImport(bytes, s.name, s.mapping, empty());
   assert.deepEqual(plain(r), [
-    ['payment', '2026-05-21', 'Mason work', 'Labour', 102500, 'GPay', 'Ravi', 'ok'],
+    ['payment', '2026-05-21', 'Mason work', 'Labour', 102500, 'PhonePe', 'Ravi', 'ok'],
     ['payment', '2026-05-22', 'Cement 50 bags', 'Cement', 16250, 'Bank', 'Ravi', ''],
     ['payment', '2026-05-22', 'Tile laying', 'Tiles & Marbles', 700, '', 'Mani', ''],
   ]);
@@ -224,7 +224,7 @@ test('template: samples are ignored, filled rows are read, lists cover 1000 rows
   assert.equal(importFirst(bytes).entries.length, 0);
   const xml = strFromU8(unzipSync(bytes)['xl/worksheets/sheet1.xml']);
   assert.match(xml, /sqref="C5:C1004"><formula1>Reference!\$A\$2:\$A\$22</);
-  assert.match(xml, /sqref="E5:E1004"><formula1>&quot;GPay,Cash,Bank&quot;</);
+  assert.match(xml, /sqref="E5:E1004"><formula1>&quot;GPay,PhonePe,Cash,Bank&quot;</);
   const wb = read(bytes);
   utils.sheet_add_aoa(wb.Sheets.Transactions, [[46163, 'Bricks', 'Bricks', 500, 'Cash', 'Anbu']], { origin: 'A7' });
   const r = importFirst(new Uint8Array(write(wb, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer));

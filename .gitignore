@@ -48,3 +48,6 @@ yarn-error.*
 *.local.test.ts
 *.xlsx
 *.apk
+
+# build output of our own native module
+/modules/*/android/build

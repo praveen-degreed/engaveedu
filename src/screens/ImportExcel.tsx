@@ -5,7 +5,7 @@ import { BackHandler, Pressable, View } from 'react-native';
 import { dateLong, rupees } from '../data/format';
 import { getData, importAll, saveHouse, useData } from '../data/store';
 import * as excel from '../excel';
-import { hasReceived, takeReceived } from '../excel/received';
+import { receivedKind, takeExcel } from '../data/received';
 import type { FieldKey, ImportResult, Problem, SheetInfo } from '../excel/api';
 import { Line, Pic } from '../icons/Icon';
 import type { PicName } from '../icons/names';
@@ -93,7 +93,7 @@ export function ImportExcel({ navigation, route }: Props<'ImportExcel'>) {
   // A file sent from another app opens by itself. While rows are being saved it waits.
   const sent = route.params?.sent;
   useEffect(() => {
-    if (!busy && hasReceived()) void read(takeReceived);
+    if (!busy && receivedKind() === 'excel') void read(takeExcel);
     // Only a new file or the end of a save may start this, not every new `read`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sent, busy]);

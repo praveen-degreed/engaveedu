@@ -1,0 +1,21 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.engaveedu.readtext'
+version = '1.0.0'
+
+android {
+  namespace "com.engaveedu.readtext"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+    consumerProguardFiles 'consumer-rules.pro'
+  }
+}
+
+dependencies {
+  // The reader is inside the app, so it works without internet and pictures never leave the phone.
+  implementation 'com.google.mlkit:text-recognition:16.0.1'
+}

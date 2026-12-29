@@ -71,7 +71,8 @@ export function parseAmount(v: unknown): number | null {
 /** Null when something is written that we do not know. */
 export function parseMethod(s: string): Method | null {
   if (!s.trim()) return '';
-  if (/g[\s-]?pay|google\s?pay|upi|phone\s?pe|paytm|bhim/i.test(s)) return 'GPay';
+  if (/phone\s?pe/i.test(s)) return 'PhonePe';
+  if (/g[\s-]?pay|google\s?pay|upi|paytm|bhim/i.test(s)) return 'GPay';
   if (/cash/i.test(s)) return 'Cash';
   return /bank|neft|rtgs|imps|transfer|cheque|check|chq|card|online/i.test(s) ? 'Bank' : null;
 }

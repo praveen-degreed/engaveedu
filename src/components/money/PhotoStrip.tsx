@@ -11,8 +11,11 @@ export function PhotoStrip({
   photos,
   onRemove,
   onAdd,
+  toUri = photoUri,
 }: {
   photos: string[];
+  /** where the picture of a name is, for one that is not saved yet */
+  toUri?: (name: string) => string;
   onRemove?: (name: string) => void;
   onAdd?: () => void;
 }) {
@@ -34,7 +37,7 @@ export function PhotoStrip({
               accessibilityRole="imagebutton"
               accessibilityLabel={`Photo ${n + 1} of ${photos.length}, open full screen`}
             >
-              <Image source={{ uri: photoUri(p) }} style={s.thumb} />
+              <Image source={{ uri: toUri(p) }} style={s.thumb} />
             </Pressable>
             {onRemove && (
               <Pressable
@@ -67,12 +70,7 @@ export function PhotoStrip({
       >
         <View style={s.full}>
           {full !== null && (
-            <Image
-              source={{ uri: photoUri(full) }}
-              style={{ flex: 1 }}
-              resizeMode="contain"
-              accessibilityLabel="Photo"
-            />
+            <Image source={{ uri: toUri(full) }} style={{ flex: 1 }} resizeMode="contain" accessibilityLabel="Photo" />
           )}
           <View style={[s.close, { top: i.top + 10 }]}>
             <IconBtn name="cross" label="Close photo" color="#fff" onPress={() => setFull(null)} />
