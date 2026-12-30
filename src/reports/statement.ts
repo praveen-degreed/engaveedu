@@ -34,6 +34,10 @@ export interface Summary {
   returned: number;
   /** payments that count against the price and bills */ against: number;
   toPay: number | null;
+  /** with an agreement: work finished by the end of the period, and what is left of everything */ work?: {
+    finished: number;
+    left: number;
+  };
 }
 export interface Statement {
   house: string;
@@ -141,7 +145,7 @@ export function buildStatement(d: AppData, p: Person, o: Options): Statement {
     lineCount++;
   }
   for (const x of days) x.showTotal = x.lines.filter((l) => l.kind === 'payment').length > 1;
-  const { agreed, bills: billed, returns: returned, against, due } = balance(upTo, p); // the same rule as the rest of the app
+  const { agreed, bills: billed, returns: returned, against, due, finished, left } = balance(upTo, p, o.to); // the same rule as the rest of the app
   return {
     house: d.house.name.trim(),
     person: p.name,
@@ -156,7 +160,14 @@ export function buildStatement(d: AppData, p: Person, o: Options): Statement {
     byCategory: paidFor(inside),
     summary:
       money && (agreed > 0 || billed > 0 || returned > 0)
-        ? { agreed, billed, returned, against, toPay: agreed + billed - returned > 0 ? due : null }
+        ? {
+            agreed,
+            billed,
+            returned,
+            against,
+            toPay: agreed + billed - returned > 0 ? due : null,
+            ...(p.agreement && { work: { finished, left } }),
+          }
         : null,
   };
 }
@@ -212,15 +223,17 @@ export function totals(s: Statement, period: boolean): { label: string; value: s
   if (m.agreed > 0) out.push({ label: 'Agreed price', value: rupees(m.agreed) });
   if (m.billed > 0) out.push({ label: m.agreed > 0 ? 'Extra bills' : 'Bills', value: rupees(m.billed) });
   if (m.returned > 0) out.push({ label: 'Returns', value: rupees(-m.returned) });
+  if (m.work) out.push({ label: 'Work finished', value: rupees(m.work.finished) });
   // Said only when some payments came before the bills; otherwise the sum above already explains itself.
   if (m.toPay !== null && m.against !== s.totalPaid)
-    out.push({ label: 'Paid after the first bill', value: rupees(m.against) });
+    out.push({ label: m.work ? 'Paid for this agreement' : 'Paid after the first bill', value: rupees(m.against) });
   if (m.toPay !== null)
     out.push({
-      label: period && s.to ? `Still to pay on ${dateShort(s.to)}` : 'Still to pay',
+      label: `${m.work ? 'To pay now' : 'Still to pay'}${period && s.to ? ` on ${dateShort(s.to)}` : ''}`,
       value: rupees(m.toPay),
       strong: true,
     });
+  if (m.work) out.push({ label: 'Left in total', value: rupees(m.work.left) });
   return out;
 }
 

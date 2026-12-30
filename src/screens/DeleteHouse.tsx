@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Alert, View } from 'react-native';
 import { deleteHouse, getBackup, isBackedUp, PROBLEM, useBackup } from '../backup/manager';
+import { photosOf } from '../data/allPhotos';
 import { when } from '../data/format';
 import { getData, useCurrentHouse, useData } from '../data/store';
 import { Btn, Card, Field, KV, Page, Segments, Sub, T } from '../ui';
@@ -20,7 +21,7 @@ export function DeleteHouse({ navigation }: Props<'DeleteHouse'>) {
   const canDrive = b.on && !!link && !b.clash[id];
   const both = canDrive && from === 'both';
   const safe = b.on && isBackedUp();
-  const photos = new Set([...d.entries, ...d.posts].flatMap((x) => x.photos)).size;
+  const photos = photosOf(d).length;
   const right = plain(typed) === plain(name);
   const go = async () => {
     setTried(true);

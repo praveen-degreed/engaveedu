@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 import { isSamePayee } from '../payments/names';
 import { edited } from './history';
 import { DEFAULT_CATEGORIES } from './seed';
-import type { AppData, Category, Entry, House, NewEntry, NewPerson, NewPost, Person, Post } from './types';
+import type { Agreement, AppData, Category, Entry, House, NewEntry, NewPerson, NewPost, Person, Post } from './types';
 
 type Table = 'people' | 'entries' | 'posts';
 /** A house with nothing in it yet. */
@@ -233,11 +233,17 @@ export const renameCategory = (from: string, to: string) =>
   inTurn(async () => {
     const entries = data.entries.map((e) => (e.category === from ? { ...e, category: to, updatedAt: now() } : e));
     const categories = data.categories.map((c) => (c.name === from ? { ...c, name: to } : c));
+    const people = data.people.map((p) =>
+      p.agreement?.only.includes(from)
+        ? { ...p, agreement: { ...p.agreement, only: p.agreement.only.map((n) => (n === from ? to : n)) } }
+        : p,
+    );
     await db.withTransactionAsync(async () => {
       for (const e of entries) if (e.category === to) await put('entries', e.id, e);
+      for (const [i, p] of people.entries()) if (p !== data.people[i]) await put('people', p.id, p);
       await put('settings', 'categories', categories);
     });
-    set({ ...data, entries, categories });
+    set({ ...data, entries, people, categories });
   });
 export const addEntry = (e: NewEntry): Promise<Entry> =>
   inTurn(async () => {
@@ -283,6 +289,15 @@ export const updatePerson = (id: string, ch: Partial<NewPerson>) =>
     const old = data.people.find((p) => p.id === id);
     if (!old) return;
     const x = { ...old, ...ch };
+    await put('people', id, x);
+    set({ ...data, people: data.people.map((p) => (p.id === id ? x : p)) });
+  });
+/** Changes a person's agreement from how it is saved now, so two quick taps never undo each other. It takes the place of a plain agreed price. */
+export const saveAgreement = (id: string, change: (now: Agreement | undefined) => Agreement | undefined) =>
+  inTurn(async () => {
+    const old = data.people.find((p) => p.id === id);
+    if (!old) throw new Error('This person was deleted.');
+    const x: Person = { ...old, deal: null, agreement: change(old.agreement) };
     await put('people', id, x);
     set({ ...data, people: data.people.map((p) => (p.id === id ? x : p)) });
   });

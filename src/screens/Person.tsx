@@ -2,12 +2,14 @@ import React, { useMemo, useState } from 'react';
 import { Alert, FlatList, Image, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { rupees } from '../data/format';
+import { progressOf } from '../data/agreement';
+import { agreementPhotos } from '../data/allPhotos';
 import { ledger } from '../data/ledger';
-import { photoUri } from '../data/photos';
+import { dropUnusedPhotos, photoUri } from '../data/photos';
 import { deletePerson, useData } from '../data/store';
 import type { Entry, EntryKind } from '../data/types';
 import { Line } from '../icons/Icon';
-import { Avatar, Bar, Btn, Chips, Empty, IconBtn, Menu, Page, showError, Sub, T } from '../ui';
+import { Avatar, Bar, Btn, Chips, Empty, IconBtn, Menu, Page, Row, showError, Sub, T } from '../ui';
 import type { Props } from '../ui/nav';
 import { C } from '../ui/theme';
 import { dayLabel } from '../data/days';
@@ -93,6 +95,9 @@ export function Person({ navigation, route }: Props<'Person'>) {
   const l = ledger(d, p);
   const about = describePerson(p, d.entries);
   const agreed = p.deal?.agreed ?? 0;
+  const a = p.agreement;
+  const progress = a && progressOf(a);
+  const canSettle = l.due > 0 && (!!a || mine.some((e) => e.kind === 'bill'));
   const add = (kind: EntryKind) => navigation.navigate('AddEntry', { personId: p.id, kind });
   const call = () =>
     Linking.openURL(`tel:${p.phone.replace(/[^\d+]/g, '')}`).catch(() =>
@@ -112,8 +117,10 @@ export function Person({ navigation, route }: Props<'Person'>) {
         onPress: async () => {
           setBusy(true);
           try {
-            if (await deletePerson(p.id)) navigation.goBack();
-            else {
+            if (await deletePerson(p.id)) {
+              dropUnusedPhotos(agreementPhotos(a));
+              navigation.goBack();
+            } else {
               setBusy(false);
               Alert.alert('Not deleted', 'An entry uses this name now. Change that entry first.');
             }
@@ -151,13 +158,23 @@ export function Person({ navigation, route }: Props<'Person'>) {
             </T>
           </View>
           <View style={{ flex: 1 }}>
-            <Sub color={C.onNavy}>To pay</Sub>
+            <Sub color={C.onNavy}>{a ? 'To pay now' : 'To pay'}</Sub>
             <T w="semi" size={19} color={l.due > 0 ? '#FFD98A' : '#fff'} numberOfLines={1} adjustsFontSizeToFit>
               {rupees(l.due)}
             </T>
           </View>
         </View>
-        {agreed > 0 && (
+        {a && (
+          <>
+            <Bar dark value={l.against} of={l.billed} />
+            <Sub color={C.onNavy}>
+              {l.early > 0
+                ? `${rupees(l.early)} paid early · ${rupees(l.left)} left in total`
+                : `Work finished ${rupees(l.finished)} · ${rupees(l.left)} left in total`}
+            </Sub>
+          </>
+        )}
+        {!a && agreed > 0 && (
           <>
             <Bar dark value={l.against} of={l.billed} />
             <Sub color={C.onNavy}>
@@ -167,6 +184,19 @@ export function Person({ navigation, route }: Props<'Person'>) {
             </Sub>
           </>
         )}
+      </View>
+      <View style={s.deal}>
+        <Row
+          icon="sheet"
+          title={a ? 'Agreement' : 'Add an agreement'}
+          sub={
+            progress
+              ? `${progress.now ? `${progress.now} · ` : ''}${progress.done} of ${progress.of} finished`
+              : 'The price, and when to pay it · optional'
+          }
+          onPress={() => navigation.navigate(a ? 'Agreement' : 'EditAgreement', { personId: p.id })}
+          last
+        />
       </View>
       {kinds.length > 1 && (
         <View style={{ paddingLeft: 16, paddingTop: 12 }}>
@@ -209,12 +239,10 @@ export function Person({ navigation, route }: Props<'Person'>) {
           style={{ flex: 1 }}
         />
         <Btn
-          title={l.due > 0 && mine.some((e) => e.kind === 'bill') ? 'Mark as paid' : 'Add payment'}
+          title={!canSettle ? 'Add payment' : a ? `Pay ${rupees(l.due)}` : 'Mark as paid'}
           busy={busy}
           onPress={() =>
-            l.due > 0 && mine.some((e) => e.kind === 'bill')
-              ? navigation.navigate('AddEntry', { personId: p.id, settle: true })
-              : add('payment')
+            canSettle ? navigation.navigate('AddEntry', { personId: p.id, settle: true }) : add('payment')
           }
           style={{ flex: 1 }}
         />
@@ -230,7 +258,7 @@ export function Person({ navigation, route }: Props<'Person'>) {
           {
             icon: 'people',
             title: 'Edit',
-            sub: 'Name, phone, work and agreed price',
+            sub: 'Name, phone and work',
             onPress: () => navigation.navigate('EditPerson', { id: p.id }),
           },
           { icon: 'other', title: 'Delete', onPress: remove },
@@ -249,6 +277,7 @@ const s = StyleSheet.create({
     paddingVertical: 13,
     gap: 8,
   },
+  deal: { marginHorizontal: 16, marginTop: 10, backgroundColor: '#fff', borderRadius: 20, paddingHorizontal: 14 },
   list: { flexGrow: 1, justifyContent: 'flex-end', paddingHorizontal: 16, paddingVertical: 10 },
   turn: { transform: [{ scaleY: -1 }] },
   day: { textAlign: 'center', marginTop: 12, marginBottom: 6 },

@@ -9,10 +9,25 @@ import { showAmount, typeDigit, type Digit } from '../../data/amount';
 import { dayLabel } from '../../data/days';
 import { rupees, today } from '../../data/format';
 import { KIND_LABEL } from '../../data/ledger';
+import { overpayOf } from '../../data/overpay';
 import { addEntry, getData, updateEntry, useData } from '../../data/store';
 import { METHODS, type Entry, type EntryKind } from '../../data/types';
 import { Line } from '../../icons/Icon';
-import { Btn, DateSheet, Empty, Field, KeyboardSpace, Page, saveFailed, say, Segments, Sheet, Sub, T } from '../../ui';
+import {
+  Btn,
+  DateSheet,
+  Empty,
+  Field,
+  KeyboardSpace,
+  Notice,
+  Page,
+  saveFailed,
+  say,
+  Segments,
+  Sheet,
+  Sub,
+  T,
+} from '../../ui';
 import type { Props } from '../../ui/nav';
 import { C } from '../../ui/theme';
 import { Chip } from './Chip';
@@ -80,6 +95,7 @@ function EntryForm({ navigation, route, from }: Props<'AddEntry'> & { from?: Ent
   const read = readForm(d, f);
   const { amount, category, errors, person, stage, what } = read;
   const problem = tried ? read.problem : undefined;
+  const over = f.kind === 'payment' ? overpayOf(d, { ...f, amount, category, entryId: editId }) : null;
   const dirty = JSON.stringify(f) !== JSON.stringify(first);
   const quick = quickCategories(d, category);
   const tiles = useMemo(() => payTiles(d, f.kind, f.personId), [d, f.kind, f.personId]);
@@ -221,6 +237,18 @@ function EntryForm({ navigation, route, from }: Props<'AddEntry'> & { from?: Ent
         <Chip icon="camera" label={f.photos.length ? 'Add photo' : 'Photo'} onPress={askPhoto} />
         <Chip icon="bill" label={f.note.trim() ? 'Note added' : 'Note'} onPress={() => setSheet('note')} />
       </View>
+      {over && (
+        <Notice
+          icon="bill"
+          title={over.title}
+          text={`${over.text} You can still save it.`}
+          action={over.now > 0 && !editId ? `Not paid yet? Change it to ${rupees(over.now)}` : undefined}
+          onAction={() => {
+            setF((o) => ({ ...o, amount: String(over.now) }));
+            setFilled(true);
+          }}
+        />
+      )}
       <PhotoStrip
         photos={f.photos}
         onRemove={(n) => setF((o) => ({ ...o, photos: o.photos.filter((x) => x !== n) }))}

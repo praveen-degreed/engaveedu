@@ -7,6 +7,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
+import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.vision.common.InputImage
@@ -18,12 +19,18 @@ import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import java.io.File
+import java.util.UUID
 import kotlin.math.abs
 
-/** Reads the text in a picture, on the phone itself. */
+/** Reads the text in a picture and draws the pages of a PDF, on the phone itself. */
 class ReadTextModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("ReadText")
+
+    AsyncFunction("drawPdf") { uri: String, most: Int ->
+      drawPages(appContext.reactContext ?: throw Exceptions.ReactContextLost(), Uri.parse(uri), most)
+    }
 
     AsyncFunction("read") { uri: String, promise: Promise ->
       val context = appContext.reactContext ?: throw Exceptions.ReactContextLost()
@@ -58,6 +65,28 @@ class ReadTextModule : Module() {
             )
           }
         }
+    }
+  }
+
+  /** Draws each page as a picture file in the app's temporary folder. A quote is then shown and backed up like any photo. */
+  private fun drawPages(context: Context, uri: Uri, most: Int): List<String> {
+    val file = context.contentResolver.openFileDescriptor(uri, "r")
+      ?: throw CodedException("ERR_READ_TEXT", "This PDF could not be opened.", null)
+    return file.use {
+      PdfRenderer(it).use { pdf ->
+        (0 until minOf(pdf.pageCount, most)).map { i ->
+          pdf.openPage(i).use { page ->
+            val height = (PAGE_WIDTH.toLong() * page.height / page.width).coerceIn(1, PAGE_WIDTH * 3L).toInt()
+            val picture = Bitmap.createBitmap(PAGE_WIDTH, height, Bitmap.Config.ARGB_8888)
+            picture.eraseColor(Color.WHITE)
+            page.render(picture, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+            val out = File(context.cacheDir, "page-${UUID.randomUUID()}.jpg")
+            out.outputStream().use { o -> picture.compress(Bitmap.CompressFormat.JPEG, 85, o) }
+            picture.recycle()
+            Uri.fromFile(out).toString()
+          }
+        }
+      }
     }
   }
 
@@ -108,6 +137,7 @@ class ReadTextModule : Module() {
 
   private companion object {
     const val MAX_WIDTH = 2600
+    const val PAGE_WIDTH = 1440
 
     /** A number that is short enough to be an amount, with at most three other marks before it. */
     val AMOUNT = Regex("""[^\d]{0,3}\d[\d,. ]{0,12}""")

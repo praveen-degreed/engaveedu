@@ -15,8 +15,10 @@
 | <img src="docs/screens/people.png" width="240" alt="People: who is still to be paid, then workers, shops and services"> | <img src="docs/screens/person.png" width="240" alt="One person: payments and bills like a chat, with paid so far and to pay on top"> | <img src="docs/screens/statement.png" width="240" alt="Statement: every payment to one person, day by day, with a running total"> |
 | **Your house, stage by stage** | **Where the money went** | **Load an Excel** |
 | <img src="docs/screens/house.png" width="240" alt="House: the stage being built now, finished stages and what each one cost"> | <img src="docs/screens/reports.png" width="240" alt="Reports: spending by category, month, stage and person"> | <img src="docs/screens/check.png" width="240" alt="Check rows: the total and the people found, before anything is saved"> |
-| **Share a payment screenshot** | **Shared twice** | |
-| <img src="docs/screens/payment.png" width="240" alt="Check payment: amount, person, date and UPI number read from a payment screenshot, ready to save"> | <img src="docs/screens/repeat.png" width="240" alt="Check payment: a warning that this payment is already saved"> | |
+| **Share a payment screenshot** | **Shared twice** | **Paying too early** |
+| <img src="docs/screens/payment.png" width="240" alt="Check payment: amount, person, date and UPI number read from a payment screenshot, ready to save"> | <img src="docs/screens/repeat.png" width="240" alt="Check payment: a warning that this payment is already saved"> | <img src="docs/screens/early.png" width="240" alt="A warning that this payment is more than the finished work"> |
+| **Agreement** | | |
+| <img src="docs/screens/agreement.png" width="240" alt="Agreement: the price, the payment steps that are finished and paid, and extra work"> | | |
 
 The pictures show a made-up house.
 
@@ -31,6 +33,9 @@ The pictures show a made-up house.
 - Add photos of bills or receipts. They are always optional.
 
 **People**
+- Write down what you **agreed**: one price paid in steps, a rate for each sq ft, or a list of items. Add the quote as photos or a PDF.
+- Mark work as finished to see **what to pay now** and what is left in total. The app warns you when a payment is more than the finished work.
+- Extra work counts only after you both agree to its price.
 - Contractors, electricians, painters, tile layers, material suppliers, architects and any other trade.
 - See everything paid to one person since day 1, split by what the money was for. Tea and food bought through a mason is not mixed up with their labour.
 - Send a day-by-day statement as a picture or PDF, for all payments or only one category.

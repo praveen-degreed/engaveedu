@@ -33,6 +33,49 @@ export interface Deal {
   rate: number;
   agreed: number;
 }
+/** size: rooms or windows at one rate. items: a list with its own prices. stages: one amount, paid in parts. */
+export type Pricing = 'size' | 'items' | 'stages';
+export type Unit = 'item' | 'sqft' | 'foot' | 'point' | 'day';
+export interface AgreedPart {
+  id: string;
+  name: string;
+  unit: Unit;
+  /** pieces, or feet and days. null: measure later */ count: number | null;
+  rate: number /* only for items; sizes share the rate of the agreement */;
+  /** sq ft of one piece */ size?: number;
+  /** length and width in feet, when the size came from them */ sides?: [number, number];
+  finished: string[] /* the day each piece was finished, or one day for the whole */;
+}
+export interface PayStep {
+  id: string;
+  name: string;
+  percent: number;
+  /** last: held back until everything is checked */ kind: 'advance' | 'work' | 'last';
+  doneOn: string /* '' until it can be paid */;
+  photos: string[];
+}
+export interface ExtraWork {
+  id: string;
+  name: string;
+  price: number;
+  askedOn: string;
+  agreedOn: string /* '' until both agree */;
+  doneOn: string;
+  photos: string[];
+}
+export interface Agreement {
+  pricing: Pricing;
+  rate: number /* for one sq ft, when priced by size */;
+  amount: number /* when paid in stages */;
+  parts: AgreedPart[];
+  steps: PayStep[] /* empty for items: each item is paid when it is finished */;
+  extras: ExtraWork[];
+  quote: string[] /* pictures of the paper quote */;
+  note: string /* what is not in the price */;
+  from: string /* payments from this day count. '' counts all */;
+  only: string[] /* categories that count. Empty counts all */;
+  madeOn: string;
+}
 export interface Person {
   id: string;
   name: string;
@@ -40,6 +83,7 @@ export interface Person {
   trade: string /* TradeId or '' */;
   phone: string;
   deal: Deal | null;
+  agreement?: Agreement /* takes the place of deal */;
   payNames?: string[] /* what payment apps call this person, such as SELVAM K */;
   createdAt: string;
 }

@@ -59,7 +59,7 @@ export function Statement({ navigation, route }: Props<'Statement'>) {
 
   const mine = d.entries.filter((e) => e.personId === p.id);
   const hasBills = mine.some((e) => e.kind !== 'payment');
-  const hasDeal = !!p.deal && p.deal.agreed > 0;
+  const hasDeal = !!p.agreement || (!!p.deal && p.deal.agreed > 0);
   const whole = { days: s.days, carried: s.opening, no: 1, of: 1 };
   const isPeriod = period !== 'all';
   const title = `${p.name} ${only.length === 1 ? `${only[0]} ` : ''}statement`;

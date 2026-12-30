@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Linking } from 'react-native';
-import { dropUnusedPhotos, getPhoto } from '../../data/photos';
+import { dropUnusedPhotos, getPdfPages, getPhoto } from '../../data/photos';
 
 const showDenied = () =>
   Alert.alert(
@@ -30,19 +30,25 @@ export function useEntryPhotos(first: string[], onAdd: (name: string) => void) {
 
   /** Checked when Save is pressed, because the button may not be drawn as busy yet. */
   const isTaking = () => taking.current;
-  const take = async (where: 'camera' | 'gallery') => {
+  const take = async (where: 'camera' | 'gallery' | 'pdf') => {
     if (taking.current) return;
     taking.current = true;
     setBusy(true);
     try {
-      const r = await getPhoto(where);
-      if ('name' in r) {
-        touched.current.add(r.name);
-        if (alive.current) onAdd(r.name);
-        else dropUnusedPhotos([r.name]);
-      } else if (r.problem === 'denied') showDenied();
+      const r = where === 'pdf' ? await getPdfPages() : await getPhoto(where);
+      if ('problem' in r) {
+        if (r.problem === 'denied') showDenied();
+        return;
+      }
+      const names = 'name' in r ? [r.name] : r;
+      for (const n of names) touched.current.add(n);
+      if (alive.current) names.forEach(onAdd);
+      else dropUnusedPhotos(names);
     } catch {
-      Alert.alert('Could not add the photo', 'Your entry is not affected. Try again, or save without a photo.');
+      if (where === 'pdf')
+        Alert.alert('Could not open this PDF', 'It may have a password. Add a screenshot of it instead.');
+      else
+        Alert.alert('Could not add the photo', 'What you typed is not affected. Try again, or save without a photo.');
     } finally {
       taking.current = false;
       if (alive.current) setBusy(false);
@@ -59,5 +65,5 @@ export function useEntryPhotos(first: string[], onAdd: (name: string) => void) {
       ],
       { cancelable: true },
     );
-  return { busy, ask, isTaking };
+  return { busy, ask, take, isTaking };
 }

@@ -48,7 +48,8 @@ export function EditPerson({ navigation, route }: Props<'EditPerson'>) {
     phone.trim() && (!/^[+\d\s()-]+$/.test(phone.trim()) || phone.replace(/\D/g, '').length < 6)
       ? 'Check the phone number, or leave it empty.'
       : '';
-  const showDeal = kind !== 'material' || !!old?.deal;
+  // A price is agreed on the person's own page now. One from before can still be changed here.
+  const showDeal = !!old?.deal;
   const b = BASES.find((x) => x.value === basis)!;
   const fixed = basis === 'fixed';
   const u = readNumber(units);
@@ -157,7 +158,7 @@ export function EditPerson({ navigation, route }: Props<'EditPerson'>) {
         <Card pad={0} style={{ paddingHorizontal: 14 }}>
           <Toggle
             label="We agreed a price"
-            text="Optional. Shows how much is still to pay."
+            text="Shows how much is still to pay."
             value={hasDeal}
             onChange={setHasDeal}
             last

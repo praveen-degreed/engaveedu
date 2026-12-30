@@ -3,8 +3,8 @@ import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { statusLine, useBackup } from '../backup/manager';
 import { dateShort, rupees, today } from '../data/format';
-import { payments, totalSpent } from '../data/ledger';
-import { payAgain, payNext } from '../data/next';
+import { payingFor, payments, totalSpent } from '../data/ledger';
+import { type Due, payAgain, payNext } from '../data/next';
 import { stageTotals } from '../data/stages';
 import { useCurrentHouse, useData } from '../data/store';
 import { HouseArt, Line, Pic } from '../icons/Icon';
@@ -18,6 +18,7 @@ import { EntryRow } from '../components/money/EntryRow';
 import { personIcon } from '../data/people';
 
 const DUE = 3;
+const payLabel = (x: Due) => (x.person.agreement ? 'Pay' : x.bill ? 'Mark as paid' : 'Add payment');
 export function Home() {
   const backup = statusLine(useBackup(), useCurrentHouse());
   const nav = useNavigation<Nav>();
@@ -158,28 +159,36 @@ export function Home() {
                 <Row
                   icon={x.bill ? categoryIcon(x.bill.category) : personIcon(x.person)}
                   title={x.person.name}
-                  sub={x.bill ? `Bill from ${dateShort(x.bill.date)}` : 'Left of the agreed price'}
+                  sub={
+                    x.person.agreement
+                      ? 'For finished work'
+                      : x.bill
+                        ? `Bill from ${dateShort(x.bill.date)}`
+                        : 'Left of the agreed price'
+                  }
                   value={rupees(x.due)}
                   onPress={() => nav.navigate('Person', { id: x.person.id })}
                   last
                 />
                 <View style={[s.between, { paddingBottom: 12 }]}>
                   <Sub numberOfLines={1} style={{ flex: 1 }}>
-                    {x.bill?.description ?? ''}
+                    {x.person.agreement ? payingFor(d, x.person) : (x.bill?.description ?? '')}
                   </Sub>
                   <Pressable
                     onPress={() =>
                       nav.navigate(
                         'AddEntry',
-                        x.bill ? { personId: x.person.id, settle: true } : { personId: x.person.id },
+                        x.bill || x.person.agreement
+                          ? { personId: x.person.id, settle: true }
+                          : { personId: x.person.id },
                       )
                     }
                     accessibilityRole="button"
-                    accessibilityLabel={`${x.bill ? 'Mark as paid' : 'Add payment'}, ${x.person.name}`}
+                    accessibilityLabel={`${payLabel(x)}, ${x.person.name}`}
                     style={({ pressed }) => [s.pay, pressed && { opacity: 0.8 }]}
                   >
                     <T w="semi" size={14} color="#fff">
-                      {x.bill ? 'Mark as paid' : 'Add payment'}
+                      {payLabel(x)}
                     </T>
                   </Pressable>
                 </View>

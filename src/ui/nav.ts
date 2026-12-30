@@ -21,6 +21,9 @@ export type Routes = {
   Person: { id: string };
   Statement: { personId: string; only?: string[] /* categories */ };
   EditPerson: { id?: string } | undefined;
+  Agreement: { personId: string };
+  EditAgreement: { personId: string; page?: 'steps' };
+  ExtraWork: { personId: string; id?: string };
   AddPost: { stageId?: string } | undefined;
   Houses: undefined;
   DeleteHouse: undefined;

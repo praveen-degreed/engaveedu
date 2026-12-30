@@ -2,6 +2,7 @@ import { File, Paths } from 'expo-file-system';
 import { useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 import { when } from '../data/format';
+import { photosOf } from '../data/allPhotos';
 import { copyPhotos, dropPhotoFolder, photoFiles } from '../data/photos';
 import {
   addHouse,
@@ -30,7 +31,6 @@ import {
   isSaved,
   type Link,
   OtherBackup,
-  photosOf,
   readBackup,
   saveCopy,
 } from './sync';

@@ -1,5 +1,8 @@
+import * as DocumentPicker from 'expo-document-picker';
 import { Directory, File, Paths } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
+import { drawPdf } from '../../modules/read-text';
+import { photosOf } from './allPhotos';
 import { getData, newId, photoFolder } from './store';
 /** Each house has its own folder, so deleting one house cannot touch the photos of another. */
 const dir = (folder = photoFolder()) => {
@@ -32,6 +35,19 @@ export async function getPhoto(from: 'camera' | 'gallery'): Promise<PhotoResult>
   await new File(r.assets[0].uri).copy(new File(dir(), name));
   return { name };
 }
+const MOST_PAGES = 10;
+/** Lets the person choose a PDF and keeps its pages as photos. Empty when they changed their mind. */
+export async function getPdfPages(): Promise<string[]> {
+  const r = await DocumentPicker.getDocumentAsync({ type: 'application/pdf', copyToCacheDirectory: true });
+  if (r.canceled) return [];
+  const pages = await drawPdf(r.assets[0].uri, MOST_PAGES);
+  const names: string[] = [];
+  for (const uri of pages) {
+    names.push(await keepPicture(uri));
+    new File(uri).delete();
+  }
+  return names;
+}
 /** Keeps a picture that another app sent. */
 export async function keepPicture(uri: string): Promise<string> {
   const name = `${newId()}.${/\.(png|webp)$/.exec(uri)?.[1] ?? 'jpg'}`;
@@ -42,10 +58,9 @@ export function deletePhoto(name: string) {
   const f = new File(dir(), name);
   if (f.exists) f.delete();
 }
-/** Deletes photo files that no saved entry or site post uses. Safe to call with files that are still in use. */
+/** Deletes photo files that nothing saved uses. Safe to call with files that are still in use. */
 export function dropUnusedPhotos(names: Iterable<string>) {
-  const d = getData();
-  const used = new Set([...d.entries, ...d.posts].flatMap((x) => x.photos));
+  const used = new Set(photosOf(getData()));
   for (const n of names)
     if (!used.has(n)) {
       try {
