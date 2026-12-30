@@ -12,6 +12,7 @@ import { categoryIcon } from '../icons/names';
 import { Btn, Card, Empty, Head, Hero, HeroScroll, IconBtn, Row, Sub, T } from '../ui';
 import { type Nav, openTab } from '../ui/nav';
 import { C } from '../ui/theme';
+import { UpdateCard } from '../components/update/UpdateCard';
 import { StageStrip } from '../components/house/StageStrip';
 import { EntryRow } from '../components/money/EntryRow';
 import { personIcon } from '../data/people';
@@ -93,6 +94,7 @@ export function Home() {
         </View>
       </Hero>
       <View style={s.body}>
+        <UpdateCard />
         {stages.length > 0 ? (
           <Pressable
             onPress={() => openTab(nav, 'House')}

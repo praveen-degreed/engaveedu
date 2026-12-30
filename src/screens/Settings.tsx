@@ -10,6 +10,7 @@ import type { Props } from '../ui/nav';
 import { getBackup, PROBLEM, saveExcelCopy, statusLine, useBackup } from '../backup/manager';
 import { fileName, letScreenDraw, share, writeTemp, XLSX } from '../data/files';
 import { readLastSave, writeLastSave } from '../backup/lastSave';
+import { VersionCard } from '../components/update/VersionCard';
 import { readNumber } from '../data/input';
 
 /** Starts again for another house, so what was typed for one can never be saved on the other. */
@@ -139,6 +140,8 @@ function HouseSettings({ navigation }: Props<'Settings'>) {
         <KV k="Categories" v={String(d.categories.length)} onPress={() => navigation.navigate('Categories')} />
         <KV k="Load Excel" v="Add rows from a file" onPress={() => navigation.navigate('ImportExcel')} last />
       </Card>
+      <Head title="App version" />
+      <VersionCard />
       <Btn kind="danger" title="Delete this house" onPress={() => navigation.navigate('DeleteHouse')} />
     </Page>
   );

@@ -39,6 +39,7 @@ import { Export } from './src/screens/Export';
 import { Settings } from './src/screens/Settings';
 import { Backup } from './src/screens/Backup';
 import { startBackups } from './src/backup/manager';
+import { startUpdateChecks } from './src/update/check';
 
 Splash.preventAutoHideAsync().catch(() => {});
 const Stack = createNativeStackNavigator<Routes>();
@@ -168,6 +169,7 @@ export default function App() {
   }, []);
   useEffect(load, [load]);
   useEffect(() => (state === 'ready' ? startBackups() : undefined), [state]);
+  useEffect(startUpdateChecks, []);
   const nav = useNavigationContainerRef<Routes>();
   /** Another app sent an Excel or a payment picture: open it, ready to check. A house without a name gets its name first. */
   const openReceived = useCallback(() => {

@@ -5,7 +5,7 @@
 **EngaVeedu** ("our house" in Tamil) is an Android app for people who are building a house. It keeps every payment, bill and photo in one place, and shows who was paid, for what and when.
 
 - **Your data is yours.** Everything is saved on your phone. There is no server and no EngaVeedu account.
-- **Works offline.** Only the optional Google Drive backup needs internet.
+- **Works offline.** Only the optional Google Drive backup and the check for a new version use internet.
 - **Works with Excel.** Bring in the sheet you already keep, and send one out whenever you need it.
 
 | Home | Entries | Add an entry |
@@ -58,7 +58,7 @@ The pictures show a made-up house.
 ## Install or update the app
 1. On an Android phone, open the [latest release](https://github.com/praveen-degreed/engaveedu/releases/latest) and download the `.apk` file.
 2. Open the file. Android asks once to allow installs from your browser: allow it.
-3. To update later, do the same with the newer file. It installs over the old one and your data stays.
+3. The app tells you on Home when a newer version is here. Tap **Update**, then open the downloaded file. It installs over the old one and your data stays.
 
 Only install the APK from this page. It works on 64-bit ARM phones, which is nearly every phone sold today.
 
