@@ -9,7 +9,7 @@ import { stageTotals } from '../data/stages';
 import { useCurrentHouse, useData } from '../data/store';
 import { HouseArt, Line, Pic } from '../icons/Icon';
 import { categoryIcon } from '../icons/names';
-import { Btn, Card, Empty, Head, Hero, HeroScroll, IconBtn, Row, Sub, T } from '../ui';
+import { Btn, Card, Empty, Head, Hero, HeroScroll, Row, Sub, T } from '../ui';
 import { type Nav, openTab } from '../ui/nav';
 import { C } from '../ui/theme';
 import { UpdateCard } from '../components/update/UpdateCard';
@@ -60,7 +60,6 @@ export function Home() {
             </T>
             <Line name="down" size={20} color="#fff" />
           </Pressable>
-          <IconBtn name="more" label="Settings" color="#fff" onPress={() => nav.navigate('Settings')} />
         </View>
         <Pressable
           onPress={() => nav.navigate('Reports')}
@@ -77,7 +76,7 @@ export function Home() {
           </T>
         </Pressable>
         <Pressable
-          onPress={() => nav.navigate('Settings')}
+          onPress={() => openTab(nav, 'Settings')}
           accessibilityRole="button"
           hitSlop={8}
           style={[s.pill, over && { backgroundColor: '#FFE4DE' }]}
@@ -98,7 +97,7 @@ export function Home() {
         <UpdateCard />
         {stages.length > 0 ? (
           <Pressable
-            onPress={() => openTab(nav, 'House')}
+            onPress={() => nav.navigate('Stages')}
             accessibilityRole="button"
             style={({ pressed }) => pressed && { opacity: 0.8 }}
           >
@@ -110,6 +109,10 @@ export function Home() {
                 {at >= 0 && <Sub>{`${at + 1} of ${stages.length}`}</Sub>}
               </View>
               <StageStrip list={stages} />
+              <View style={s.label}>
+                <Sub>Costs and site photos</Sub>
+                <Line name="right" size={14} color={C.sub} />
+              </View>
             </Card>
           </Pressable>
         ) : (
@@ -117,7 +120,7 @@ export function Home() {
             <Row
               icon="site"
               title="Which stage is your house at?"
-              sub="See the cost of each stage"
+              sub="Stage costs and site photos"
               onPress={() => nav.navigate('Stages')}
               last
             />

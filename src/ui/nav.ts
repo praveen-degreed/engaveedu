@@ -28,18 +28,18 @@ export type Routes = {
   Houses: undefined;
   DeleteHouse: undefined;
   Stages: undefined;
+  EditStages: undefined;
   Stage: { id: string };
   NoStage: undefined;
   ImportExcel: { sent?: number /* when another app sent a file */ } | undefined;
   Export: { who?: string | null; cats?: string[]; way?: Way; q?: string } | undefined;
-  Settings: undefined;
   Backup: { fresh?: boolean /* from the start screens, before a house exists */ } | undefined;
 };
 export type Props<K extends keyof Routes> = NativeStackScreenProps<Routes, K>;
-/** Tab screens (Home, Entries, People, House) call useNavigation<Nav>() to open the screens above. */
+/** Tab screens (Home, Entries, People, Settings) call useNavigation<Nav>() to open the screens above. */
 export type Nav = Props<'Tabs'>['navigation'];
 /** Tab names are not part of Routes, so a tab is opened by name. */
-export const openTab = (nav: Nav, tab: 'Entries' | 'People' | 'House') =>
+export const openTab = (nav: Nav, tab: 'Entries' | 'People' | 'Settings') =>
   (nav as unknown as { navigate: (tab: string) => void }).navigate(tab);
 
 /** After another house was opened or one was deleted: every screen starts again, so none still shows the old house. */

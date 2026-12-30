@@ -30,10 +30,10 @@ import { Agreement } from './src/screens/agreement/Agreement';
 import { EditAgreement } from './src/screens/agreement/EditAgreement';
 import { ExtraWork } from './src/screens/agreement/ExtraWork';
 import { Statement } from './src/screens/Statement';
-import { House } from './src/screens/House';
 import { Houses } from './src/screens/Houses';
 import { DeleteHouse } from './src/screens/DeleteHouse';
 import { Stages } from './src/screens/Stages';
+import { EditStages } from './src/screens/EditStages';
 import { Stage } from './src/screens/Stage';
 import { NoStage } from './src/screens/NoStage';
 import { AddPost } from './src/screens/AddPost';
@@ -51,7 +51,7 @@ const theme = {
   ...DefaultTheme,
   colors: { ...DefaultTheme.colors, background: C.ground, primary: C.blue, text: C.ink },
 };
-const TABS: Record<string, LineName> = { Home: 'home', Entries: 'list', People: 'users', House: 'site' };
+const TABS: Record<string, LineName> = { Home: 'home', Entries: 'list', People: 'users', Settings: 'settings' };
 
 function TabBar({ state, navigation }: BottomTabBarProps) {
   const i = useSafeAreaInsets();
@@ -127,7 +127,7 @@ const Tabs = () => (
     <Tab.Screen name="Home" component={Home} />
     <Tab.Screen name="Entries" component={Entries} />
     <Tab.Screen name="People" component={People} />
-    <Tab.Screen name="House" component={House} />
+    <Tab.Screen name="Settings" component={Settings} />
   </Tab.Navigator>
 );
 
@@ -155,10 +155,10 @@ function Screens() {
       <Stack.Screen name="Houses" component={Houses} />
       <Stack.Screen name="DeleteHouse" component={DeleteHouse} />
       <Stack.Screen name="Stages" component={Stages} />
+      <Stack.Screen name="EditStages" component={EditStages} />
       <Stack.Screen name="Stage" component={Stage} />
       <Stack.Screen name="NoStage" component={NoStage} />
       <Stack.Screen name="ImportExcel" component={ImportExcel} />
-      <Stack.Screen name="Settings" component={Settings} />
       <Stack.Screen name="Export" component={Export} />
       <Stack.Screen name="Backup" component={Backup} />
     </Stack.Navigator>

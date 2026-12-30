@@ -169,7 +169,7 @@ export function Reports({ navigation }: Props<'Reports'>) {
         ) : (
           <Card style={{ gap: 12 }}>
             <T>Set up the stages of your house to see what each one cost.</T>
-            <Btn title="Set up the stages" onPress={() => navigation.navigate('Stages')} />
+            <Btn title="Set up the stages" onPress={() => navigation.navigate('EditStages')} />
           </Card>
         ))}
       {by === 'people' && (

@@ -41,7 +41,7 @@ import { Amount } from './Amount';
 import { findInHouses, formFrom, noticeFor, type HouseData } from './check';
 
 /** Screens that can hold typing that was not saved. The house cannot be changed under them. */
-const FORMS = ['AddEntry', 'EditPerson', 'EditAgreement', 'ExtraWork', 'AddPost', 'Stages', 'ImportExcel', 'Start'];
+const FORMS = ['AddEntry', 'EditPerson', 'EditAgreement', 'ExtraWork', 'AddPost', 'EditStages', 'ImportExcel', 'Start'];
 type Open = 'amount' | 'person' | 'what' | 'category' | 'date' | 'method' | 'house';
 
 /** What was read from the picture, ready to change and save. */
