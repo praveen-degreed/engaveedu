@@ -1,6 +1,6 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { C } from './theme';
+import { Pressable, ScrollView, View } from 'react-native';
+import { makeStyles, useLook } from './look';
 import { T } from './Text';
 
 export function Chips<V extends string>({
@@ -12,6 +12,8 @@ export function Chips<V extends string>({
   options: { value: V; label: string }[];
   onChange: (v: V) => void;
 }) {
+  const look = useLook();
+  const s = useStyles();
   return (
     <ScrollView
       horizontal
@@ -27,9 +29,9 @@ export function Chips<V extends string>({
             onPress={() => onChange(o.value)}
             accessibilityRole="button"
             accessibilityState={{ selected: on }}
-            style={[s.chip, on && { backgroundColor: C.navy }]}
+            style={[s.chip, on && { backgroundColor: look.main }]}
           >
-            <T w="semi" size={14} color={on ? '#fff' : C.ink}>
+            <T w="semi" size={14} color={on ? look.onMain : look.ink}>
               {o.label}
             </T>
           </Pressable>
@@ -51,15 +53,17 @@ export function MultiChips({
   options: string[];
   onChange: (v: string[]) => void;
 }) {
+  const look = useLook();
+  const s = useStyles();
   const chip = (label: string, on: boolean, press: () => void) => (
     <Pressable
       key={label}
       onPress={press}
       accessibilityRole="checkbox"
       accessibilityState={{ checked: on }}
-      style={[s.chip, on && { backgroundColor: C.navy }]}
+      style={[s.chip, on && { backgroundColor: look.main }]}
     >
-      <T w="semi" size={14} color={on ? '#fff' : C.ink}>
+      <T w="semi" size={14} color={on ? look.onMain : look.ink}>
         {label}
       </T>
     </Pressable>
@@ -74,6 +78,12 @@ export function MultiChips({
   );
 }
 
-const s = StyleSheet.create({
-  chip: { paddingHorizontal: 16, height: 40, borderRadius: 20, backgroundColor: '#fff', justifyContent: 'center' },
-});
+const useStyles = makeStyles((look) => ({
+  chip: {
+    paddingHorizontal: 16,
+    height: 40,
+    borderRadius: look.round(20),
+    backgroundColor: look.card,
+    justifyContent: 'center',
+  },
+}));

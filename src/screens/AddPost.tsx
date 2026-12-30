@@ -7,7 +7,7 @@ import { addPost, useData } from '../data/store';
 import { Btn, Card, Chips, DateField, Field, Head, IconBtn, Page, showError, Sub } from '../ui';
 import { useLeaveGuard } from '../ui/leave';
 import type { Props } from '../ui/nav';
-import { C } from '../ui/theme';
+import { useLook } from '../ui/look';
 
 const drop = (names: string[]) => {
   for (const x of names)
@@ -18,6 +18,7 @@ const drop = (names: string[]) => {
     }
 };
 export function AddPost({ navigation, route }: Props<'AddPost'>) {
+  const look = useLook();
   const { house } = useData();
   const stages = stagesOf(house);
   const [stage, setStage] = useState(route.params?.stageId ?? house.stage ?? '');
@@ -115,7 +116,7 @@ export function AddPost({ navigation, route }: Props<'AddPost'>) {
             <View key={x} style={{ width: '47%' }}>
               <Image
                 source={{ uri: photoUri(x) }}
-                style={{ width: '100%', height: 130, borderRadius: 16, backgroundColor: C.soft }}
+                style={{ width: '100%', height: 130, borderRadius: look.round(16), backgroundColor: look.soft }}
                 resizeMethod="resize"
                 accessibilityLabel={`Photo ${i + 1}`}
               />
@@ -124,14 +125,14 @@ export function AddPost({ navigation, route }: Props<'AddPost'>) {
                   position: 'absolute',
                   top: 4,
                   right: 4,
-                  borderRadius: 22,
+                  borderRadius: look.round(22),
                   backgroundColor: 'rgba(11,21,51,.75)',
                 }}
               >
                 <IconBtn
                   name="cross"
                   label={`Remove photo ${i + 1}`}
-                  color="#fff"
+                  color="#FFFFFF"
                   onPress={() => {
                     keep(photos.filter((y) => y !== x));
                     drop([x]);

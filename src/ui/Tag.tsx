@@ -1,12 +1,14 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
-import { C } from './theme';
+import { View } from 'react-native';
+import { makeStyles, useLook } from './look';
 import { T } from './Text';
 
 export type Tone = 'ok' | 'warn' | 'bad';
 
 export function Tag({ tone, children }: { tone: Tone; children: string }) {
-  const k = { ok: [C.okBg, C.ok], warn: [C.warnBg, C.warn], bad: [C.badBg, C.bad] }[tone];
+  const look = useLook();
+  const s = useStyles();
+  const k = { ok: [look.okBg, look.ok], warn: [look.warnBg, look.warn], bad: [look.badBg, look.bad] }[tone];
   return (
     <View style={[s.tag, { backgroundColor: k[0] }]}>
       <T w="semi" size={12} color={k[1]}>
@@ -16,6 +18,6 @@ export function Tag({ tone, children }: { tone: Tone; children: string }) {
   );
 }
 
-const s = StyleSheet.create({
-  tag: { borderRadius: 9, alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 2 },
-});
+const useStyles = makeStyles((look) => ({
+  tag: { borderRadius: look.round(9), alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 2 },
+}));

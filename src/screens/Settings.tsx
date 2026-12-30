@@ -11,6 +11,7 @@ import type { Nav } from '../ui/nav';
 import { getBackup, PROBLEM, saveExcelCopy, statusLine, useBackup } from '../backup/manager';
 import { fileName, letScreenDraw, share, writeTemp, XLSX } from '../data/files';
 import { readLastSave, writeLastSave } from '../backup/lastSave';
+import { LookPicker } from '../components/house/LookPicker';
 import { VersionCard } from '../components/update/VersionCard';
 import { readNumber } from '../data/input';
 
@@ -82,6 +83,8 @@ function HouseSettings() {
   };
   return (
     <Page title="Settings" tab>
+      <Head title="Look" />
+      <LookPicker />
       <Head title="Your house" />
       <Card style={{ gap: 14 }}>
         <Field

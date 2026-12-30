@@ -1,6 +1,7 @@
 /** The shared building blocks of every screen. */
 export * from './Avatar';
 export * from './Bar';
+export * from './Block';
 export * from './Btn';
 export * from './Busy';
 export * from './Calendar';
@@ -11,7 +12,6 @@ export * from './DateSheet';
 export * from './Empty';
 export * from './Field';
 export * from './Head';
-export * from './Hero';
 export * from './IconBtn';
 export * from './KV';
 export * from './KeyboardSpace';

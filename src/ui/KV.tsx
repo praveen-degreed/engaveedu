@@ -1,7 +1,7 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Line } from '../icons/Icon';
-import { C } from './theme';
+import { makeStyles, useLook } from './look';
 import { Sub, T } from './Text';
 
 /** A label on the left with a value or control on the right. */
@@ -18,6 +18,8 @@ export function KV({
   onPress?: () => void;
   last?: boolean;
 }) {
+  const look = useLook();
+  const s = useStyles();
   return (
     <Pressable
       onPress={onPress}
@@ -32,14 +34,14 @@ export function KV({
             {v}
           </T>
         )}
-        {onPress && <Line name="right" size={16} color={C.sub} />}
+        {onPress && <Line name="right" size={16} color={look.sub} />}
       </View>
     </Pressable>
   );
 }
 
-const s = StyleSheet.create({
-  line: { borderBottomWidth: 1, borderBottomColor: C.line },
+const useStyles = makeStyles((look) => ({
+  line: { borderBottomWidth: 1, borderBottomColor: look.line },
   kv: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -48,4 +50,4 @@ const s = StyleSheet.create({
     minHeight: 50,
     paddingVertical: 10,
   },
-});
+}));

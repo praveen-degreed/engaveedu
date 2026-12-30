@@ -1,7 +1,7 @@
 import React from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { C } from './theme';
+import { makeStyles, useLook } from './look';
 import { IconBtn } from './IconBtn';
 import { T } from './Text';
 
@@ -27,17 +27,19 @@ export function Page({
   footer?: React.ReactNode;
   tab?: boolean;
 }) {
+  const look = useLook();
+  const s = useStyles();
   const i = useSafeAreaInsets();
   return (
-    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: C.ground }}>
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: look.ground }}>
       <View style={[s.bar, { paddingTop: i.top + 8 }]}>
         {onBack && <IconBtn name={close ? 'cross' : 'back'} label={close ? 'Close' : 'Back'} onPress={onBack} />}
-        <T w="semi" size={21} style={{ flex: 1 }} numberOfLines={1}>
+        <T w="bold" size={tab ? 32 : 22} style={{ flex: 1 }} numberOfLines={1} accessibilityRole="header">
           {title}
         </T>
         {!!action && onAction && (
           <Pressable onPress={onAction} accessibilityRole="button" style={s.pill}>
-            <T w="semi" size={14} color="#fff">
+            <T w="semi" size={14} color={look.onMain}>
               {action}
             </T>
           </Pressable>
@@ -61,7 +63,13 @@ export function Page({
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = makeStyles((look) => ({
   bar: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 16, paddingBottom: 8 },
-  pill: { backgroundColor: C.blue, borderRadius: 22, paddingHorizontal: 16, height: 42, justifyContent: 'center' },
-});
+  pill: {
+    backgroundColor: look.main,
+    borderRadius: look.round(22),
+    paddingHorizontal: 16,
+    height: 42,
+    justifyContent: 'center',
+  },
+}));

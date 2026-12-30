@@ -11,7 +11,7 @@ import { Line, Pic } from '../icons/Icon';
 import type { PicName } from '../icons/names';
 import { Btn, Busy, Card, Head, KV, Page, Row, Sheet, showError, Sub, T, Tag, Toggle } from '../ui';
 import type { Props } from '../ui/nav';
-import { C } from '../ui/theme';
+import { useLook } from '../ui/look';
 import { letScreenDraw, share, writeTemp, XLSX } from '../data/files';
 import { findSame, rowsToLoad } from '../excel/importRows';
 
@@ -37,6 +37,7 @@ const many = (n: number, one: string, more = `${one}s`) => `${n} ${n === 1 ? one
 const SHOW = 30;
 
 export function ImportExcel({ navigation, route }: Props<'ImportExcel'>) {
+  const look = useLook();
   const d = useData();
   const [busy, setBusy] = useState('');
   const [step, setStep] = useState<'start' | 'match' | 'check' | 'done'>('start');
@@ -186,16 +187,16 @@ export function ImportExcel({ navigation, route }: Props<'ImportExcel'>) {
           </>
         }
       >
-        <Card style={{ backgroundColor: C.navy, flexDirection: 'row', gap: 12 }}>
+        <Card style={{ backgroundColor: look.hero.bg, flexDirection: 'row', gap: 12 }}>
           <View style={{ flex: 1.3 }}>
-            <Sub color={C.onNavy}>Total</Sub>
-            <T w="bold" size={20} color="#fff">
+            <Sub color={look.hero.ink}>Total</Sub>
+            <T w="bold" size={20} color={look.hero.ink}>
               {rupees(total)}
             </T>
           </View>
           <View style={{ flex: 1 }}>
-            <Sub color={C.onNavy}>Rows ready</Sub>
-            <T w="bold" size={20} color="#fff">
+            <Sub color={look.hero.ink}>Rows ready</Sub>
+            <T w="bold" size={20} color={look.hero.ink}>
               {String(load.entries.length)}
             </T>
           </View>
@@ -208,9 +209,9 @@ export function ImportExcel({ navigation, route }: Props<'ImportExcel'>) {
               : 'Nothing is saved yet. Check that the total matches your Excel.'}
         </Sub>
         {same.size > 0 && (
-          <Card style={{ backgroundColor: C.warnBg, gap: 6 }}>
-            <T w="bold" color={C.warn}>{`${many(same.size, 'row is', 'rows are')} already in the app`}</T>
-            <T size={14} color={C.warn}>
+          <Card style={{ backgroundColor: look.warnBg, gap: 6 }}>
+            <T w="bold" color={look.warn}>{`${many(same.size, 'row is', 'rows are')} already in the app`}</T>
+            <T size={14} color={look.warn}>
               They have the same date, amount, person and description. Loading them again would count that money twice.
             </T>
             <Toggle label="Skip these rows" value={skipSame} onChange={setSkipSame} last />
@@ -231,7 +232,7 @@ export function ImportExcel({ navigation, route }: Props<'ImportExcel'>) {
                     gap: 12,
                     paddingVertical: 11,
                     borderBottomWidth: i === l.length - 1 ? 0 : 1,
-                    borderBottomColor: C.line,
+                    borderBottomColor: look.line,
                   }}
                 >
                   <Pic name={PROBLEM[p.kind][1]} size={40} />
@@ -299,7 +300,7 @@ export function ImportExcel({ navigation, route }: Props<'ImportExcel'>) {
         footer={
           <View style={{ flex: 1, gap: 8 }}>
             {missing.length > 0 && (
-              <T size={13} color={C.bad}>{`Choose the column for ${missing.map((f) => f.label).join(' and ')}.`}</T>
+              <T size={13} color={look.bad}>{`Choose the column for ${missing.map((f) => f.label).join(' and ')}.`}</T>
             )}
             {!missing.length && <Btn title="Next, check rows" onPress={check} />}
           </View>
@@ -401,6 +402,7 @@ export function ImportExcel({ navigation, route }: Props<'ImportExcel'>) {
   );
 }
 function Choice({ title, text, on, onPress }: { title: string; text?: string; on: boolean; onPress: () => void }) {
+  const look = useLook();
   return (
     <Pressable
       onPress={onPress}
@@ -410,19 +412,19 @@ function Choice({ title, text, on, onPress }: { title: string; text?: string; on
         flexDirection: 'row',
         alignItems: 'center',
         minHeight: 54,
-        borderRadius: 16,
+        borderRadius: look.round(16),
         paddingHorizontal: 14,
         paddingVertical: 8,
         borderWidth: 2,
-        backgroundColor: on ? C.pick : '#fff',
-        borderColor: on ? C.blue : 'transparent',
+        backgroundColor: on ? look.picked : look.card,
+        borderColor: on ? look.main : 'transparent',
       }}
     >
       <View style={{ flex: 1 }}>
         <T w="semi">{title}</T>
         {!!text && <Sub>{text}</Sub>}
       </View>
-      {on && <Line name="tick" size={20} color={C.blue} />}
+      {on && <Line name="tick" size={20} color={look.accent} />}
     </Pressable>
   );
 }

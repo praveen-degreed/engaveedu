@@ -17,7 +17,7 @@ import { totalSpent } from '../data/ledger';
 import { getData, getHouses, readHouse, switchHouse, useCurrentHouse, useData } from '../data/store';
 import { Btn, Card, Head, Page, Row, showError, Sub, T } from '../ui';
 import { type Props, restart } from '../ui/nav';
-import { C } from '../ui/theme';
+import { useLook } from '../ui/look';
 
 const count = (n: number) => `${n} ${n === 1 ? 'entry' : 'entries'}`;
 interface Line {
@@ -27,6 +27,7 @@ interface Line {
   spent: number;
 }
 export function Houses({ navigation }: Props<'Houses'>) {
+  const look = useLook();
   const b = useBackup();
   const d = useData();
   const current = useCurrentHouse();
@@ -116,8 +117,8 @@ export function Houses({ navigation }: Props<'Houses'>) {
       }
     >
       {!!b.problem && (
-        <View style={{ backgroundColor: C.badBg, borderRadius: 16, padding: 14 }}>
-          <T size={14} color={C.bad} accessibilityLiveRegion="polite">
+        <View style={{ backgroundColor: look.badBg, borderRadius: look.round(16), padding: 14 }}>
+          <T size={14} color={look.bad} accessibilityLiveRegion="polite">
             {PROBLEM[b.problem]}
           </T>
         </View>

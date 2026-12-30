@@ -5,7 +5,8 @@ import { captureRef } from 'react-native-view-shot';
 import { dateLong, rupees } from '../../data/format';
 import type { Entry } from '../../data/types';
 import { Btn, KV, Sheet, Sub, T } from '../../ui';
-import { C } from '../../ui/theme';
+import { LookOf } from '../../ui/look';
+import { PAPER, PAPER_BAND } from '../../ui/looks';
 
 /** Shows the receipt first, so the owner sees exactly what is sent. The private note is never on it. */
 export function ReceiptSheet({
@@ -50,37 +51,39 @@ export function ReceiptSheet({
   ];
   return (
     <Sheet open={open} onClose={onClose} title="Share receipt">
-      <View ref={paper} collapsable={false} style={s.paper}>
-        <View style={s.top}>
-          <T w="semi" size={16} color="#fff">
-            {house || 'My house'}
-          </T>
-          <Sub color={C.onNavy}>Payment receipt</Sub>
+      <LookOf look={PAPER}>
+        <View ref={paper} collapsable={false} style={s.paper}>
+          <View style={s.top}>
+            <T w="semi" size={16} color={PAPER_BAND.ink}>
+              {house || 'My house'}
+            </T>
+            <Sub color={PAPER_BAND.sub}>Payment receipt</Sub>
+          </View>
+          <View style={{ alignItems: 'center', paddingVertical: 18 }}>
+            <Sub>Amount paid</Sub>
+            <T w="bold" size={34} numberOfLines={1} adjustsFontSizeToFit>
+              {rupees(e.amount)}
+            </T>
+          </View>
+          <View style={{ paddingHorizontal: 18 }}>
+            {lines.map((l, i) => (
+              <KV key={l.k} k={l.k} last={i === lines.length - 1}>
+                <T w="semi" style={{ textAlign: 'right', flexShrink: 1 }}>
+                  {l.v}
+                </T>
+              </KV>
+            ))}
+          </View>
+          <Sub size={12} style={{ textAlign: 'center', paddingVertical: 14 }}>
+            Recorded by the house owner in EngaVeedu
+          </Sub>
         </View>
-        <View style={{ alignItems: 'center', paddingVertical: 18 }}>
-          <Sub>Amount paid</Sub>
-          <T w="bold" size={34} numberOfLines={1} adjustsFontSizeToFit>
-            {rupees(e.amount)}
-          </T>
-        </View>
-        <View style={{ paddingHorizontal: 18 }}>
-          {lines.map((l, i) => (
-            <KV key={l.k} k={l.k} last={i === lines.length - 1}>
-              <T w="semi" style={{ textAlign: 'right', flexShrink: 1 }}>
-                {l.v}
-              </T>
-            </KV>
-          ))}
-        </View>
-        <Sub size={12} style={{ textAlign: 'center', paddingVertical: 14 }}>
-          Recorded by the house owner in EngaVeedu
-        </Sub>
-      </View>
+      </LookOf>
       <Btn title="Share picture" onPress={share} busy={busy} />
     </Sheet>
   );
 }
 const s = StyleSheet.create({
-  paper: { backgroundColor: '#fff', borderWidth: 1, borderColor: C.line },
-  top: { backgroundColor: C.navy, paddingHorizontal: 18, paddingVertical: 16 },
+  paper: { backgroundColor: PAPER.card, borderWidth: 1, borderColor: PAPER.line },
+  top: { backgroundColor: PAPER_BAND.bg, paddingHorizontal: 18, paddingVertical: 16 },
 });

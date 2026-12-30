@@ -1,7 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 import { Input, InputField } from '@/components/ui/input';
-import { C, F } from './theme';
+import { useLook } from './look';
 import { Sub, T } from './Text';
 
 export function Field({
@@ -11,6 +11,7 @@ export function Field({
   style,
   ...p
 }: React.ComponentProps<typeof InputField> & { label?: string; error?: string; hint?: string }) {
+  const look = useLook();
   return (
     <View style={{ gap: 6 }}>
       {!!label && (
@@ -21,24 +22,31 @@ export function Field({
       <Input
         style={{
           height: p.multiline ? 96 : 54,
-          borderRadius: 16,
+          borderRadius: look.round(16),
           borderWidth: 1.5,
-          borderColor: error ? C.bad : C.edge,
-          backgroundColor: '#fff',
+          borderColor: error ? look.bad : look.edge,
+          backgroundColor: look.field,
         }}
       >
         <InputField
           aria-label={label ?? p.placeholder}
-          placeholderTextColor={C.sub}
+          placeholderTextColor={look.sub}
+          cursorColor={look.accent}
+          selectionHandleColor={look.accent}
           {...p}
           style={[
-            { fontFamily: F.medium, fontSize: 16, color: C.ink, textAlignVertical: p.multiline ? 'top' : 'center' },
+            {
+              fontFamily: look.font.medium,
+              fontSize: 16,
+              color: look.ink,
+              textAlignVertical: p.multiline ? 'top' : 'center',
+            },
             style,
           ]}
         />
       </Input>
       {error ? (
-        <T size={13} color={C.bad} accessibilityLiveRegion="polite">
+        <T size={13} color={look.bad} accessibilityLiveRegion="polite">
           {error}
         </T>
       ) : hint ? (

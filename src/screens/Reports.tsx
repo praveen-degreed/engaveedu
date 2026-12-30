@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { monthLong, rupees } from '../data/format';
 import { byMonth, groupTotals, totalSpent } from '../data/ledger';
 import { stageTotals } from '../data/stages';
@@ -8,7 +8,7 @@ import { Pic } from '../icons/Icon';
 import { categoryIcon, type PicName } from '../icons/names';
 import { Bar, Btn, Card, Empty, Head, Page, Segments, Sub, T } from '../ui';
 import type { Props } from '../ui/nav';
-import { C } from '../ui/theme';
+import { makeStyles, useLook } from '../ui/look';
 import { stagePic } from '../components/house/look';
 import { MonthColumns } from '../components/money/MonthColumns';
 import { percent } from '../data/input';
@@ -21,19 +21,17 @@ const BY: { value: By; label: string }[] = [
   { value: 'stage', label: 'Stage' },
   { value: 'people', label: 'People' },
 ];
-const METHOD_COLOR: Record<string, string> = {
-  GPay: C.blue,
-  PhonePe: '#7A5BE0',
-  Cash: '#A9C1F5',
-  Bank: C.navy,
-  '': '#F2A31B',
+/** Each way to pay keeps its own chart colour. The last one is for payments without a method. */
+const METHODS = ['GPay', 'PhonePe', 'Cash', 'Bank', ''];
+const Swatch = ({ color, text }: { color: string; text: string }) => {
+  const s = useStyles();
+  return (
+    <View style={s.legend}>
+      <View style={[s.swatch, { backgroundColor: color }]} />
+      <Sub>{text}</Sub>
+    </View>
+  );
 };
-const Swatch = ({ color, text }: { color: string; text: string }) => (
-  <View style={s.legend}>
-    <View style={[s.swatch, { backgroundColor: color }]} />
-    <Sub>{text}</Sub>
-  </View>
-);
 interface Item {
   id: string;
   icon: PicName;
@@ -43,6 +41,7 @@ interface Item {
 }
 /** Amounts with a bar each, biggest bar full. */
 function Amounts({ items, total }: { items: Item[]; total: number }) {
+  const s = useStyles();
   const top = Math.max(1, ...items.map((x) => x.amount));
   return (
     <Card style={{ gap: 16 }}>
@@ -79,6 +78,8 @@ function Amounts({ items, total }: { items: Item[]; total: number }) {
   );
 }
 export function Reports({ navigation }: Props<'Reports'>) {
+  const look = useLook();
+  const s = useStyles();
   const d = useData();
   const { entries } = d;
   const [by, setBy] = useState<By>('category');
@@ -147,8 +148,8 @@ export function Reports({ navigation }: Props<'Reports'>) {
       {by === 'month' && (
         <Card style={{ gap: 12 }}>
           <View style={{ flexDirection: 'row', gap: 14, justifyContent: 'flex-end' }}>
-            <Swatch color={C.blue} text="Labour" />
-            <Swatch color="#A9C1F5" text="Other" />
+            <Swatch color={look.chart[0]} text="Labour" />
+            <Swatch color={look.chart[1]} text="Other" />
           </View>
           <MonthColumns rows={months} stacked selected={sel.month} onSelect={setMonth} />
           <View style={s.picked} accessibilityLiveRegion="polite">
@@ -191,13 +192,16 @@ export function Reports({ navigation }: Props<'Reports'>) {
         <Head title="How you paid" />
         <View style={s.split}>
           {methods.map((m) => (
-            <View key={m.key} style={{ flex: m.total, backgroundColor: METHOD_COLOR[m.key] ?? C.sub }} />
+            <View
+              key={m.key}
+              style={{ flex: m.total, backgroundColor: look.chart[METHODS.indexOf(m.key)] ?? look.sub }}
+            />
           ))}
         </View>
         {methods.map((m) => (
           <View key={m.key} style={s.between}>
             <Swatch
-              color={METHOD_COLOR[m.key] ?? C.sub}
+              color={look.chart[METHODS.indexOf(m.key)] ?? look.sub}
               text={`${m.key || 'No method'} · ${percent(m.total, total)}`}
             />
             <T w="semi" size={14}>
@@ -209,12 +213,12 @@ export function Reports({ navigation }: Props<'Reports'>) {
     </Page>
   );
 }
-const s = StyleSheet.create({
+const useStyles = makeStyles((look) => ({
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
   legend: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  swatch: { width: 11, height: 11, borderRadius: 3 },
-  picked: { backgroundColor: C.ground, borderRadius: 14, padding: 12, gap: 4 },
+  swatch: { width: 11, height: 11, borderRadius: look.round(3) },
+  picked: { backgroundColor: look.ground, borderRadius: look.round(14), padding: 12, gap: 4 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   barRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  split: { flexDirection: 'row', gap: 2, height: 14, borderRadius: 7, overflow: 'hidden' },
-});
+  split: { flexDirection: 'row', gap: 2, height: 14, borderRadius: look.round(7), overflow: 'hidden' },
+}));

@@ -1,10 +1,10 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import type { PicName } from '../icons/names';
 import { Tag, Tone } from './Tag';
-import { Tile } from './Tile';
+import { Pic } from '../icons/Icon';
 import { Sub, T } from './Text';
-import { C } from './theme';
+import { makeStyles } from './look';
 
 /** A list line: picture, title, subtitle, value on the right. */
 export function Row({
@@ -24,6 +24,7 @@ export function Row({
   onPress?: () => void;
   last?: boolean;
 }) {
+  const s = useStyles();
   return (
     <Pressable
       onPress={onPress}
@@ -31,7 +32,7 @@ export function Row({
       accessibilityRole={onPress ? 'button' : undefined}
       style={({ pressed }) => [s.row, !last && s.line, pressed && { opacity: 0.6 }]}
     >
-      {icon && <Tile name={icon} />}
+      {icon && <Pic name={icon} size={42} />}
       <View style={{ flex: 1, minWidth: 0 }}>
         <T w="semi" numberOfLines={1}>
           {title}
@@ -50,7 +51,7 @@ export function Row({
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = makeStyles((look) => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, minHeight: 52 },
-  line: { borderBottomWidth: 1, borderBottomColor: C.line },
-});
+  line: { borderBottomWidth: 1, borderBottomColor: look.line },
+}));

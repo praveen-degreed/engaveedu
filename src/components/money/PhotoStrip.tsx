@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { Image, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Modal, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { photoUri } from '../../data/photos';
 import { IconBtn, T } from '../../ui';
 import { Line, Pic } from '../../icons/Icon';
-import { C } from '../../ui/theme';
+import { makeStyles } from '../../ui/look';
 
 /** A line of photos. Tap opens one full screen; onRemove adds a cross to each. */
 export function PhotoStrip({
@@ -19,6 +19,7 @@ export function PhotoStrip({
   onRemove?: (name: string) => void;
   onAdd?: () => void;
 }) {
+  const s = useStyles();
   const i = useSafeAreaInsets();
   const [full, setFull] = useState<string | null>(null);
   if (!photos.length && !onAdd) return null;
@@ -47,7 +48,7 @@ export function PhotoStrip({
                 style={s.remove}
               >
                 <View style={s.cross}>
-                  <Line name="cross" size={14} color="#fff" />
+                  <Line name="cross" size={14} color="#FFFFFF" />
                 </View>
               </Pressable>
             )}
@@ -73,32 +74,32 @@ export function PhotoStrip({
             <Image source={{ uri: toUri(full) }} style={{ flex: 1 }} resizeMode="contain" accessibilityLabel="Photo" />
           )}
           <View style={[s.close, { top: i.top + 10 }]}>
-            <IconBtn name="cross" label="Close photo" color="#fff" onPress={() => setFull(null)} />
+            <IconBtn name="cross" label="Close photo" color="#FFFFFF" onPress={() => setFull(null)} />
           </View>
         </View>
       </Modal>
     </>
   );
 }
-const s = StyleSheet.create({
+const useStyles = makeStyles((look) => ({
   add: {
-    backgroundColor: '#fff',
+    backgroundColor: look.card,
     borderWidth: 2,
     borderStyle: 'dashed',
-    borderColor: C.edge,
+    borderColor: look.edge,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  thumb: { width: 104, height: 104, borderRadius: 16, backgroundColor: C.soft },
+  thumb: { width: 104, height: 104, borderRadius: look.round(16), backgroundColor: look.soft },
   remove: { position: 'absolute', top: 0, right: 0, width: 44, height: 44, alignItems: 'flex-end', padding: 6 },
   cross: {
     width: 26,
     height: 26,
-    borderRadius: 13,
+    borderRadius: look.round(13),
     backgroundColor: 'rgba(11,21,51,.8)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   full: { flex: 1, backgroundColor: '#000' },
-  close: { position: 'absolute', right: 12, borderRadius: 22, backgroundColor: 'rgba(11,21,51,.7)' },
-});
+  close: { position: 'absolute', right: 12, borderRadius: look.round(22), backgroundColor: 'rgba(11,21,51,.7)' },
+}));

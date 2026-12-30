@@ -1,6 +1,5 @@
 import { useNavigation } from '@react-navigation/native';
 import React, { useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
 import { rupees } from '../data/format';
 import { ledger } from '../data/ledger';
 import { useData } from '../data/store';
@@ -53,7 +52,7 @@ export function People() {
       {owed.length > 0 && (
         <>
           <Head title="To pay" right={rupees(owed.reduce((a, x) => a + x.l.due, 0))} />
-          <View style={s.due}>
+          <Card pad={0} style={{ paddingHorizontal: 14 }}>
             {owed.map((x, i) => (
               <Row
                 key={x.p.id}
@@ -66,7 +65,7 @@ export function People() {
                 onPress={open(x.p.id)}
               />
             ))}
-          </View>
+          </Card>
         </>
       )}
       {KINDS.map((g) => {
@@ -96,6 +95,3 @@ export function People() {
     </Page>
   );
 }
-const s = StyleSheet.create({
-  due: { backgroundColor: '#fff', borderRadius: 22, borderWidth: 2, borderColor: '#FFD98A', paddingHorizontal: 14 },
-});

@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { Alert, View } from 'react-native';
 import { dateLong, isoDate, rupees, when } from '../data/format';
 import { stageOf } from '../data/stages';
 import { deleteEntry, useData } from '../data/store';
@@ -8,13 +8,14 @@ import { Pic } from '../icons/Icon';
 import { categoryIcon } from '../icons/names';
 import { Btn, Card, Empty, Head, KV, Menu, Page, say, Sub, T, Tag } from '../ui';
 import type { Props } from '../ui/nav';
-import { C } from '../ui/theme';
+import { makeStyles } from '../ui/look';
 import { PhotoStrip } from '../components/money/PhotoStrip';
 import { ReceiptSheet } from '../components/money/ReceiptSheet';
 import { dropUnusedPhotos } from '../data/photos';
 import { KIND_LABEL } from '../data/ledger';
 
 export function EntryDetail({ navigation, route }: Props<'Entry'>) {
+  const s = useStyles();
   const d = useData();
   const [closing, setClosing] = useState<Entry | null>(null);
   const [receipt, setReceipt] = useState(false);
@@ -165,8 +166,8 @@ export function EntryDetail({ navigation, route }: Props<'Entry'>) {
     </Page>
   );
 }
-const s = StyleSheet.create({
+const useStyles = makeStyles((look) => ({
   value: { textAlign: 'right', flexShrink: 1 },
   change: { paddingVertical: 12, gap: 4 },
-  line: { borderTopWidth: 1, borderTopColor: C.line },
-});
+  line: { borderTopWidth: 1, borderTopColor: look.line },
+}));

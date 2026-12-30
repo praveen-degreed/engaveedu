@@ -22,7 +22,7 @@ import {
   Toggle,
 } from '../ui';
 import type { Props } from '../ui/nav';
-import { C } from '../ui/theme';
+import { useLook } from '../ui/look';
 import { PersonSheet } from '../components/people/PersonSheet';
 import {
   applyFilter,
@@ -47,6 +47,7 @@ const PERIODS: { value: Period; label: string }[] = [
 ];
 const FEW = 30;
 export function Export({ navigation, route }: Props<'Export'>) {
+  const look = useLook();
   const d = useData();
   const now = today();
   const start = route.params ?? {};
@@ -140,7 +141,7 @@ export function Export({ navigation, route }: Props<'Export'>) {
           </Card>
         )}
         {wrong && (
-          <T size={14} color={C.bad} accessibilityLiveRegion="polite">
+          <T size={14} color={look.bad} accessibilityLiveRegion="polite">
             The From date is after the To date. Change one of them.
           </T>
         )}

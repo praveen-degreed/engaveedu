@@ -16,7 +16,7 @@ import { useCurrentHouse, useData } from '../data/store';
 import { Pic } from '../icons/Icon';
 import { Bar, Btn, Card, Head, KV, Page, Row, Sub, T } from '../ui';
 import { type Props, restart } from '../ui/nav';
-import { C } from '../ui/theme';
+import { useLook } from '../ui/look';
 
 const count = (n: number) => `${n} ${n === 1 ? 'entry' : 'entries'}`;
 const BUSY = {
@@ -28,6 +28,7 @@ const BUSY = {
   delete: 'Deleting',
 };
 export function Backup({ navigation, route }: Props<'Backup'>) {
+  const look = useLook();
   const b = useBackup();
   const d = useData();
   const id = useCurrentHouse();
@@ -54,8 +55,8 @@ export function Backup({ navigation, route }: Props<'Backup'>) {
       ],
     );
   const problem = !!b.problem && (
-    <View style={{ backgroundColor: C.badBg, borderRadius: 16, padding: 14 }}>
-      <T size={14} color={C.bad} accessibilityLiveRegion="polite">
+    <View style={{ backgroundColor: look.badBg, borderRadius: look.round(16), padding: 14 }}>
+      <T size={14} color={look.bad} accessibilityLiveRegion="polite">
         {PROBLEM[b.problem]}
       </T>
     </View>
@@ -122,10 +123,10 @@ export function Backup({ navigation, route }: Props<'Backup'>) {
         </View>
         {problem}
         {fresh && !!b.email && !b.problem && (
-          <View style={{ backgroundColor: C.warnBg, borderRadius: 16, padding: 14 }}>
+          <View style={{ backgroundColor: look.warnBg, borderRadius: look.round(16), padding: 14 }}>
             <T
               size={14}
-              color={C.warn}
+              color={look.warn}
             >{`No EngaVeedu backup was found in the Drive of ${b.email}. Try another account, or go back and start a new house.`}</T>
           </View>
         )}
@@ -171,10 +172,10 @@ export function Backup({ navigation, route }: Props<'Backup'>) {
       </View>
       {problem}
       {missing > 0 && (
-        <View style={{ backgroundColor: C.warnBg, borderRadius: 16, padding: 14 }}>
+        <View style={{ backgroundColor: look.warnBg, borderRadius: look.round(16), padding: 14 }}>
           <T
             size={14}
-            color={C.warn}
+            color={look.warn}
           >{`${missing} ${missing === 1 ? 'photo is' : 'photos are'} not in the backup and could not be brought back.`}</T>
         </View>
       )}

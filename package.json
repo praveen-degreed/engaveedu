@@ -1,10 +1,12 @@
 {
   "name": "engaveedu",
-  "version": "2.4.1",
+  "version": "2.5.0",
   "main": "index.ts",
   "dependencies": {
-    "@expo-google-fonts/hind-madurai": "^0.4.1",
-    "@expo-google-fonts/poppins": "^0.4.1",
+    "@expo-google-fonts/archivo": "^0.4.2",
+    "@expo-google-fonts/archivo-narrow": "^0.4.2",
+    "@expo-google-fonts/bricolage-grotesque": "^0.4.2",
+    "@expo-google-fonts/inter": "^0.4.3",
     "@expo/html-elements": "^0.12.5",
     "@gluestack-ui/core": "^5.0.18",
     "@gluestack-ui/utils": "^5.0.6",
