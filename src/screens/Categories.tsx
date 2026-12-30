@@ -3,7 +3,7 @@ import { Alert } from 'react-native';
 import { rupees } from '../data/format';
 import { groupTotals } from '../data/ledger';
 import { getData, renameCategory, saveCategories, useData } from '../data/store';
-import { categoryIcon } from '../icons/names';
+import { categoryIcon } from '../icons/items';
 import { Btn, Card, Empty, Field, KeyboardSpace, Page, Row, saveFailed, Sheet, Sub } from '../ui';
 import type { Props } from '../ui/nav';
 import { cleanName, sameName } from '../data/input';

@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import { categoryIcon } from '../../icons/names';
+import { categoryIcon } from '../../icons/items';
 import { PicChoice } from '../../ui';
 import type { PayTile } from './form';
 

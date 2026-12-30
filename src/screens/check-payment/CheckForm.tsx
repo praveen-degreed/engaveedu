@@ -12,7 +12,7 @@ import { overpayOf } from '../../data/overpay';
 import { dropPicture } from '../../data/received';
 import { addEntry, rememberPayee, switchHouse, useCurrentHouse, useData } from '../../data/store';
 import { METHODS } from '../../data/types';
-import { categoryIcon } from '../../icons/names';
+import { categoryIcon } from '../../icons/items';
 import { isKnownAs, niceName } from '../../payments/names';
 import type { PaymentRead } from '../../payments/readPayment';
 import {

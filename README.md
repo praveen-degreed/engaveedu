@@ -34,6 +34,7 @@ The pictures show a made-up house.
 - See what was changed on an entry and when, such as ₹20,000 to ₹25,000. Deleting asks first, then removes the entry and its history for good.
 - Set a budget and see how much is used and how much is still to pay.
 - 21 building categories, such as Labour, Steel, Cement, Bricks and Tiles. Add or rename your own.
+- Each item shows its own picture, picked from what you type: river sand, M-sand, jalli, granite, UPVC windows, JCB and many more.
 - Add photos of bills or receipts. They are always optional.
 
 **People**

@@ -31,7 +31,49 @@ export type PicName =
   | 'welder'
   | 'water'
   | 'ceiling'
-  | 'interior';
+  | 'interior'
+  | 'riversand'
+  | 'msand'
+  | 'jalli'
+  | 'soil'
+  | 'rings'
+  | 'cementsteel'
+  | 'block'
+  | 'column'
+  | 'mixer'
+  | 'jcb'
+  | 'tractor'
+  | 'borewell'
+  | 'motor'
+  | 'pipe'
+  | 'tank'
+  | 'wire'
+  | 'switches'
+  | 'fan'
+  | 'granite'
+  | 'marble'
+  | 'paver'
+  | 'putty'
+  | 'chemical'
+  | 'nails'
+  | 'door'
+  | 'upvc'
+  | 'glass'
+  | 'gate'
+  | 'grill'
+  | 'railing'
+  | 'plywood'
+  | 'roofsheet'
+  | 'toilet'
+  | 'basin'
+  | 'kitchen'
+  | 'solar'
+  | 'cctv'
+  | 'plan'
+  | 'permit'
+  | 'pooja'
+  | 'food'
+  | 'lift';
 /** Line icons for controls. */
 export type LineName =
   | 'home'
@@ -49,22 +91,23 @@ export type LineName =
   | 'right'
   | 'down'
   | 'erase';
-const CAT: Record<string, PicName> = {
+/** The categories the app starts with. Ask categoryIcon in items.ts, which also knows the user's own. */
+export const CATEGORY_ICONS: Record<string, PicName> = {
   Labour: 'labour',
   Steel: 'steel',
   'Aggregates & M-Sand': 'sand',
   Bricks: 'bricks',
-  'Borewell & Electrical': 'electric',
+  'Borewell & Electrical': 'borewell',
   'Other Materials': 'other',
   Cement: 'cement',
-  'Cement & Steel (Mixed)': 'cement',
+  'Cement & Steel (Mixed)': 'cementsteel',
   'Equipment & Transport': 'truck',
   Centring: 'centring',
   'Waterproofing & Chemicals': 'water',
   Paint: 'paint',
   Refreshments: 'tea',
-  Plumbing: 'plumber',
-  Design: 'site',
+  Plumbing: 'pipe',
+  Design: 'plan',
   Electrical: 'electric',
   Woodwork: 'wood',
   Interior: 'interior',
@@ -72,7 +115,6 @@ const CAT: Record<string, PicName> = {
   'Tiles & Marbles': 'tiles',
   Plumber: 'plumber',
 };
-export const categoryIcon = (c: string): PicName => CAT[c] ?? 'other';
 export const TRADES: { id: string; label: string; icon: PicName; category: string }[] = [
   { id: 'main', label: 'Main contractor', icon: 'labour', category: 'Labour' },
   { id: 'mason', label: 'Mason', icon: 'mason', category: 'Labour' },

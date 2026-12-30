@@ -5,7 +5,7 @@ import { groupTotals } from '../data/ledger';
 import { stageTotals } from '../data/stages';
 import { useData } from '../data/store';
 import { Pic } from '../icons/Icon';
-import { categoryIcon } from '../icons/names';
+import { categoryIcon } from '../icons/items';
 import { Btn, Card, Empty, Head, Page, Row, Sub, T } from '../ui';
 import type { Props } from '../ui/nav';
 import { stagePic, stageText } from '../components/house/look';

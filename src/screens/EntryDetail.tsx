@@ -5,7 +5,7 @@ import { stageOf } from '../data/stages';
 import { deleteEntry, useData } from '../data/store';
 import type { Entry } from '../data/types';
 import { Pic } from '../icons/Icon';
-import { categoryIcon } from '../icons/names';
+import { entryIcon } from '../icons/items';
 import { Btn, Card, Empty, Head, KV, Menu, Page, say, Sub, T, Tag } from '../ui';
 import type { Props } from '../ui/nav';
 import { makeStyles } from '../ui/look';
@@ -85,7 +85,7 @@ export function EntryDetail({ navigation, route }: Props<'Entry'>) {
       }
     >
       <View style={{ alignItems: 'center', gap: 2 }}>
-        <Pic name={categoryIcon(e.category)} size={68} />
+        <Pic name={entryIcon(e)} size={68} />
         <T w="bold" size={36} numberOfLines={1} adjustsFontSizeToFit>
           {rupees(e.kind === 'return' ? -e.amount : e.amount)}
         </T>

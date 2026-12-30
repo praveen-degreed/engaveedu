@@ -9,7 +9,7 @@ import { type Due, payAgain, payNext } from '../data/next';
 import { stageTotals } from '../data/stages';
 import { useCurrentHouse, useData } from '../data/store';
 import { Line, Pic } from '../icons/Icon';
-import { categoryIcon } from '../icons/names';
+import { entryIcon } from '../icons/items';
 import { Bar, Block, Btn, Card, Empty, Head, Row, Sub, T } from '../ui';
 import { type Nav, openTab } from '../ui/nav';
 import { makeStyles, useLook } from '../ui/look';
@@ -161,7 +161,7 @@ export function Home() {
                 <PayTile
                   key={x.person.id}
                   on={look.tiles[k % look.tiles.length]}
-                  icon={x.bill ? categoryIcon(x.bill.category) : personIcon(x.person)}
+                  icon={x.bill ? entryIcon(x.bill) : personIcon(x.person)}
                   name={x.person.name}
                   about={
                     x.person.agreement
@@ -200,7 +200,7 @@ export function Home() {
                     accessibilityLabel={`Pay ${x.label} again, last time ${rupees(x.last.amount)}`}
                     style={({ pressed }) => [s.again, pressed && { opacity: 0.6 }]}
                   >
-                    <Pic name={p?.trade ? personIcon(p) : categoryIcon(x.last.category)} size={40} />
+                    <Pic name={p?.trade ? personIcon(p) : entryIcon(x.last)} size={40} />
                     <T w="semi" size={13} numberOfLines={1}>
                       {x.label}
                     </T>

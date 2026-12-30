@@ -1,7 +1,7 @@
 import React from 'react';
 import { rupees } from '../../data/format';
 import type { Entry } from '../../data/types';
-import { categoryIcon } from '../../icons/names';
+import { entryIcon } from '../../icons/items';
 import { Row } from '../../ui';
 
 export const EntryRow = React.memo(function EntryRow({
@@ -20,7 +20,7 @@ export const EntryRow = React.memo(function EntryRow({
   const sub = [when, person, e.method].filter(Boolean).join(' · ') || e.category;
   return (
     <Row
-      icon={categoryIcon(e.category)}
+      icon={entryIcon(e)}
       title={e.description || e.category || 'No description'}
       sub={sub}
       last={last}
