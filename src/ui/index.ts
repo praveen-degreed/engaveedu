@@ -17,6 +17,8 @@ export * from './KV';
 export * from './KeyboardSpace';
 export * from './Menu';
 export * from './Page';
+export * from './Note';
+export * from './Notice';
 export * from './PicChoice';
 export * from './Quick';
 export * from './Row';

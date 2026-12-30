@@ -26,6 +26,9 @@ import { Categories } from './src/screens/Categories';
 import { People } from './src/screens/People';
 import { Person } from './src/screens/Person';
 import { EditPerson } from './src/screens/EditPerson';
+import { Agreement } from './src/screens/agreement/Agreement';
+import { EditAgreement } from './src/screens/agreement/EditAgreement';
+import { ExtraWork } from './src/screens/agreement/ExtraWork';
 import { Statement } from './src/screens/Statement';
 import { House } from './src/screens/House';
 import { Houses } from './src/screens/Houses';
@@ -144,6 +147,9 @@ function Screens() {
       <Stack.Screen name="Categories" component={Categories} />
       <Stack.Screen name="Person" component={Person} />
       <Stack.Screen name="EditPerson" component={EditPerson} />
+      <Stack.Screen name="Agreement" component={Agreement} />
+      <Stack.Screen name="EditAgreement" component={EditAgreement} />
+      <Stack.Screen name="ExtraWork" component={ExtraWork} />
       <Stack.Screen name="Statement" component={Statement} />
       <Stack.Screen name="AddPost" component={AddPost} />
       <Stack.Screen name="Houses" component={Houses} />
@@ -193,8 +199,9 @@ export default function App() {
   }, [shown]);
   if (!shown) return null;
   return (
-    <GluestackUIProvider mode="light">
-      <SafeAreaProvider>
+    // Sheets are drawn by the provider inside, so the screen edges must be known outside it.
+    <SafeAreaProvider>
+      <GluestackUIProvider mode="light">
         <StatusBar style="dark" />
         {state === 'failed' ? (
           <View style={{ flex: 1, justifyContent: 'center' }}>
@@ -214,7 +221,7 @@ export default function App() {
             <Screens />
           </NavigationContainer>
         )}
-      </SafeAreaProvider>
-    </GluestackUIProvider>
+      </GluestackUIProvider>
+    </SafeAreaProvider>
   );
 }

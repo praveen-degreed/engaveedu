@@ -10,7 +10,7 @@ export const personSub = (p: Person) =>
   TRADES.find((t) => t.id === p.trade)?.label ?? { work: 'Work', material: 'Material', service: 'Service' }[p.kind];
 
 export const KINDS: { value: PersonKind; group: string; title: string; text: string; icon: PicName }[] = [
-  { value: 'work', group: 'Workers', title: 'For work', text: 'Agreed price or daily labour', icon: 'labour' },
+  { value: 'work', group: 'Workers', title: 'For work', text: 'Contractor or daily labour', icon: 'labour' },
   { value: 'material', group: 'Shops', title: 'For material', text: 'Bills and returns', icon: 'bricks' },
   { value: 'service', group: 'Services', title: 'One time or service', text: 'Just a payment', icon: 'truck' },
 ];

@@ -1,3 +1,4 @@
+import { photosOf } from '../data/allPhotos';
 import type { AppData } from '../data/types';
 import { Drive, DriveError, type DriveFile } from './drive';
 /** What this phone remembers about its backup. sending is set just before an upload, so a crash in between is not mistaken for another phone. */
@@ -46,7 +47,6 @@ export function hashOf(d: AppData): string {
   b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
   return (b >>> 0).toString(16).padStart(8, '0') + (a >>> 0).toString(16).padStart(8, '0');
 }
-export const photosOf = (d: AppData) => [...new Set([...d.entries, ...d.posts].flatMap((x) => x.photos))];
 const role = (l: DriveFile[], r: string) => l.find((f) => f.appProperties?.ev === r);
 const toFound = (folder: string, f: DriveFile): Found => ({
   folder,

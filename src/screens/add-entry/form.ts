@@ -1,11 +1,11 @@
 import { rupees, today } from '../../data/format';
 import { parseNumber, round2 } from '../../data/input';
-import { groupTotals, ledger } from '../../data/ledger';
+import { groupTotals, ledger, payingFor } from '../../data/ledger';
 import { payAgain } from '../../data/next';
 import { personIcon } from '../../data/people';
 import { guessCategory } from '../../data/seed';
 import { stageOf, stagesOf } from '../../data/stages';
-import type { AppData, Entry, EntryKind, Method, NewEntry } from '../../data/types';
+import type { Agreement, AppData, Entry, EntryKind, Method, NewEntry, Person } from '../../data/types';
 import { categoryIcon, TRADES, type PicName } from '../../icons/names';
 import type { Routes } from '../../ui/nav';
 
@@ -55,13 +55,15 @@ export function firstForm(d: AppData, from: Entry | undefined, copy: boolean, p:
     stageId: now,
   };
   if (!from && known && p.settle) {
-    const bill = d.entries.find((e) => e.personId === known.id && e.kind === 'bill'); // entries are newest first
+    const { agreement } = known;
+    // For finished work the payment says which step it was for. Entries are newest first.
+    const bill = agreement ? undefined : d.entries.find((e) => e.personId === known.id && e.kind === 'bill');
     return {
       ...empty,
       kind: 'payment',
       amount: String(round2(ledger(d, known).due)),
-      description: bill?.description ?? '',
-      category: bill?.category ?? '',
+      description: agreement ? payingFor(d, known) : (bill?.description ?? ''),
+      category: bill?.category ?? (agreement ? agreedCategory(d, known, agreement) : ''),
       stageId: (bill && stageOf(d.house, bill)?.id) ?? now,
     };
   }
@@ -93,6 +95,13 @@ function usualCategory(d: AppData, personId: string | null): string {
     has(TRADES.find((t) => t.id === d.people.find((p) => p.id === personId)?.trade)?.category) ||
     has(d.entries.find((e) => e.personId === personId)?.category)
   );
+}
+
+/** The category a payment for finished work gets, so that it counts for the agreement. */
+function agreedCategory(d: AppData, p: Person, a: Agreement): string {
+  const usual = usualCategory(d, p.id);
+  if (!a.only.length || a.only.includes(usual)) return usual;
+  return a.only.find((n) => d.categories.some((c) => c.name === n)) ?? '';
 }
 
 /** Applies a change. Until the person picks a category, it keeps being guessed. */

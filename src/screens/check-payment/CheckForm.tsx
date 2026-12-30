@@ -8,6 +8,7 @@ import { typeDigit } from '../../data/amount';
 import { dateLong, rupees, today } from '../../data/format';
 import { personIcon } from '../../data/people';
 import { deletePhoto, keepPicture } from '../../data/photos';
+import { overpayOf } from '../../data/overpay';
 import { dropPicture } from '../../data/received';
 import { addEntry, rememberPayee, switchHouse, useCurrentHouse, useData } from '../../data/store';
 import { METHODS } from '../../data/types';
@@ -21,6 +22,7 @@ import {
   DateSheet,
   Head,
   KV,
+  Notice,
   Page,
   Row,
   saveFailed,
@@ -37,10 +39,9 @@ import { changeForm, changeQuantity, quickCategories, readForm, type Form } from
 import { WhatSheet } from '../add-entry/WhatSheet';
 import { Amount } from './Amount';
 import { findInHouses, formFrom, noticeFor, type HouseData } from './check';
-import { Notice } from './Notice';
 
 /** Screens that can hold typing that was not saved. The house cannot be changed under them. */
-const FORMS = ['AddEntry', 'EditPerson', 'AddPost', 'Stages', 'ImportExcel', 'Start'];
+const FORMS = ['AddEntry', 'EditPerson', 'EditAgreement', 'ExtraWork', 'AddPost', 'Stages', 'ImportExcel', 'Start'];
 type Open = 'amount' | 'person' | 'what' | 'category' | 'date' | 'method' | 'house';
 
 /** What was read from the picture, ready to change and save. */
@@ -90,6 +91,7 @@ export function CheckForm({
   const { amount, person, category, what, stage } = read;
   const quick = quickCategories(d, category);
   const notice = noticeFor(found, f.method);
+  const over = overpayOf(d, { ...f, amount, category });
   const severalHouses = houses.length > 1;
   const canChangeHouse = severalHouses && !navigation.getState().routes.some((r) => FORMS.includes(r.name));
   const askRemember = !!person && !!found.name && !isKnownAs(person, found.name);
@@ -200,6 +202,13 @@ export function CheckForm({
         onPress={() => setSheet('amount')}
       />
       {notice && <Notice {...notice} />}
+      {over && (
+        <Notice
+          icon="bill"
+          title={over.title}
+          text={`${over.text} If you already paid, save it. It is shown as paid early.`}
+        />
+      )}
       <Card pad={0} style={{ paddingHorizontal: 14 }}>
         <Row
           icon={person ? personIcon(person) : 'people'}
