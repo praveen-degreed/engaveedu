@@ -6,7 +6,8 @@ import { personIcon } from '../../data/people';
 import { guessCategory } from '../../data/seed';
 import { stageOf, stagesOf } from '../../data/stages';
 import type { Agreement, AppData, Entry, EntryKind, Method, NewEntry, Person } from '../../data/types';
-import { categoryIcon, TRADES, type PicName } from '../../icons/names';
+import { categoryIcon } from '../../icons/items';
+import { TRADES, type PicName } from '../../icons/names';
 import type { Routes } from '../../ui/nav';
 
 // The rules of the Add screen, without anything that is drawn, so they can be tested.

@@ -1,5 +1,6 @@
 import type { Entry, PayBasis, Person, PersonKind } from './types';
-import { categoryIcon, type PicName, TRADES } from '../icons/names';
+import { categoryIcon } from '../icons/items';
+import { type PicName, TRADES } from '../icons/names';
 import { groupTotals } from './ledger';
 
 export const personIcon = (p: Person): PicName =>

@@ -3,7 +3,7 @@ import React, { useMemo, useState } from 'react';
 import { dateLong, rupees, today } from '../data/format';
 import { useData } from '../data/store';
 import { writeWorkbook } from '../excel';
-import { categoryIcon } from '../icons/names';
+import { entryIcon } from '../icons/items';
 import {
   Btn,
   Card,
@@ -184,7 +184,7 @@ export function Export({ navigation, route }: Props<'Export'>) {
             {rows.map((e, i) => (
               <Row
                 key={e.id}
-                icon={categoryIcon(e.category)}
+                icon={entryIcon(e)}
                 title={e.description || e.category || 'Payment'}
                 sub={[
                   dateLong(e.date),

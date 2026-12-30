@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { rupees } from '../../data/format';
 import { stagesOf } from '../../data/stages';
 import type { AppData } from '../../data/types';
-import { categoryIcon } from '../../icons/names';
+import { categoryIcon } from '../../icons/items';
 import { Btn, Card, Chips, Field, Head, KeyboardSpace, PicChoice, Sheet, Sub } from '../../ui';
 import type { Form, readForm } from './form';
 
