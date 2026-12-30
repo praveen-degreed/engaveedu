@@ -1,4 +1,6 @@
-export type Method = 'GPay' | 'Cash' | 'Bank' | '';
+export const METHODS = ['GPay', 'PhonePe', 'Cash', 'Bank'] as const;
+/** '' when it is not known. */
+export type Method = (typeof METHODS)[number] | '';
 /** payment: money paid out. bill: money now owed. return: material sent back, which lowers what is owed. */
 export type EntryKind = 'payment' | 'bill' | 'return';
 export interface Entry {
@@ -15,6 +17,7 @@ export interface Entry {
   createdAt: string;
   updatedAt: string;
   stageId?: string | null /* Stage.id. Missing or unknown: no stage */;
+  upiRef?: string /* the 12 digit number of a UPI payment, read from its picture */;
   history?: Change[] /* edits, newest first. Missing when never edited since 1.5 */;
 }
 /** One edit of an entry. */
@@ -37,6 +40,7 @@ export interface Person {
   trade: string /* TradeId or '' */;
   phone: string;
   deal: Deal | null;
+  payNames?: string[] /* what payment apps call this person, such as SELVAM K */;
   createdAt: string;
 }
 export interface Post {

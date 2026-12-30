@@ -32,6 +32,12 @@ export async function getPhoto(from: 'camera' | 'gallery'): Promise<PhotoResult>
   await new File(r.assets[0].uri).copy(new File(dir(), name));
   return { name };
 }
+/** Keeps a picture that another app sent. */
+export async function keepPicture(uri: string): Promise<string> {
+  const name = `${newId()}.${/\.(png|webp)$/.exec(uri)?.[1] ?? 'jpg'}`;
+  await new File(uri).copy(new File(dir(), name));
+  return name;
+}
 export function deletePhoto(name: string) {
   const f = new File(dir(), name);
   if (f.exists) f.delete();

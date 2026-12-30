@@ -21,7 +21,13 @@ const BY: { value: By; label: string }[] = [
   { value: 'stage', label: 'Stage' },
   { value: 'people', label: 'People' },
 ];
-const METHOD_COLOR: Record<string, string> = { GPay: C.blue, Cash: '#A9C1F5', Bank: C.navy, '': '#F2A31B' };
+const METHOD_COLOR: Record<string, string> = {
+  GPay: C.blue,
+  PhonePe: '#7A5BE0',
+  Cash: '#A9C1F5',
+  Bank: C.navy,
+  '': '#F2A31B',
+};
 const Swatch = ({ color, text }: { color: string; text: string }) => (
   <View style={s.legend}>
     <View style={[s.swatch, { backgroundColor: color }]} />

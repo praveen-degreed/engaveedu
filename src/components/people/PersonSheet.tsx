@@ -18,6 +18,8 @@ interface Props {
   /** how a new person is paid, until changed */
   newKind: PersonKind;
   allowNone?: boolean;
+  /** a name to add with one tap, such as the one in a payment picture */
+  suggest?: string;
   /** only for choosing whose entries to show: no new names */
   filter?: boolean;
 }
@@ -30,7 +32,7 @@ export function PersonSheet({ open, title, ...p }: Props & { open: boolean; titl
   );
 }
 
-function PersonList({ onClose, value, onPick, newKind, allowNone, filter }: Props) {
+function PersonList({ onClose, value, onPick, newKind, allowNone, filter, suggest = '' }: Props) {
   const d = useData();
   const [q, setQ] = useState('');
   const [kind, setKind] = useState<PersonKind>(newKind);
@@ -48,7 +50,8 @@ function PersonList({ onClose, value, onPick, newKind, allowNone, filter }: Prop
     );
   }, [d.people, d.entries]);
   const shown = people.filter((p) => p.name.toLowerCase().includes(name.toLowerCase()));
-  const canAdd = !filter && !!name && !d.people.some((p) => sameName(p.name, name));
+  const newName = name || suggest;
+  const canAdd = !filter && !!newName && !d.people.some((p) => sameName(p.name, newName));
   const pick = (id: string | null) => {
     onPick(id);
     onClose();
@@ -58,7 +61,7 @@ function PersonList({ onClose, value, onPick, newKind, allowNone, filter }: Prop
     lock.current = true;
     setBusy(true);
     try {
-      pick((await addPerson({ name, kind, trade: '', phone: '', deal: null })).id);
+      pick((await addPerson({ name: newName, kind, trade: '', phone: '', deal: null })).id);
     } catch {
       saveFailed('This person was not added. Check that your phone has free space, then try again.');
     } finally {
@@ -79,7 +82,7 @@ function PersonList({ onClose, value, onPick, newKind, allowNone, filter }: Prop
       {canAdd && (
         <Card style={{ gap: 12 }}>
           <View>
-            <T w="semi">Add {name} as a new person</T>
+            <T w="semi">Add {newName} as a new person</T>
             <Sub>How do you pay them? You can change this later.</Sub>
           </View>
           <Chips value={kind} options={KINDS} onChange={setKind} />
@@ -112,7 +115,7 @@ function PersonList({ onClose, value, onPick, newKind, allowNone, filter }: Prop
         </Card>
       )}
       {filter && !!name && !shown.length && <Sub>No one with this name.</Sub>}
-      {!d.people.length && !name && <Sub>No people yet. Type a name above to add the first one.</Sub>}
+      {!d.people.length && !newName && <Sub>No people yet. Type a name above to add the first one.</Sub>}
       <KeyboardSpace />
     </>
   );

@@ -1,5 +1,6 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { EntryKind } from '../data/types';
+import type { Way } from '../reports/filter';
 export type Routes = {
   Start: { add?: boolean /* one more house */ } | undefined;
   Tabs: undefined;
@@ -13,6 +14,7 @@ export type Routes = {
         /** starts as the payment of what this person is owed */ settle?: boolean;
       }
     | undefined;
+  CheckPayment: { sent: number; picture?: string /* already taken, after another house was opened */ };
   Entry: { id: string };
   Reports: undefined;
   Categories: undefined;
@@ -26,9 +28,7 @@ export type Routes = {
   Stage: { id: string };
   NoStage: undefined;
   ImportExcel: { sent?: number /* when another app sent a file */ } | undefined;
-  Export:
-    | { who?: string | null; cats?: string[]; way?: 'all' | 'Cash' | 'GPay' | 'Bank' | 'none' | 'bills'; q?: string }
-    | undefined;
+  Export: { who?: string | null; cats?: string[]; way?: Way; q?: string } | undefined;
   Settings: undefined;
   Backup: { fresh?: boolean /* from the start screens, before a house exists */ } | undefined;
 };

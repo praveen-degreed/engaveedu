@@ -148,3 +148,20 @@ test('a backup cannot replace a house that is in use', async () => {
   await assert.rejects(store.fillEmptyHouse(store.EMPTY), /in use/);
   assert.deepEqual((await reopen()).entries, [a]);
 });
+
+test('a name from a payment app is remembered for one person only', async () => {
+  const add = (name: string) => store.addPerson({ name, kind: 'work', trade: '', phone: '', deal: null });
+  const [a, b] = [await add('Selvam'), await add('Ravi')];
+  await store.rememberPayee(a.id, 'SELVAM K');
+  await store.rememberPayee(b.id, 'SELVAMK');
+  await store.rememberPayee(b.id, 'SELVAM K');
+  const names = (await reopen()).people.filter((p) => p.id === a.id || p.id === b.id).map((p) => p.payNames);
+  assert.deepEqual(names, [[], ['SELVAM K']]);
+});
+
+test('the UPI number stays when a payment is changed', async () => {
+  const e = await store.addEntry(payment({ upiRef: '636512345678' }));
+  await store.updateEntry(e.id, payment({ amount: 900 }));
+  const saved = (await reopen()).entries.find((x) => x.id === e.id);
+  assert.deepEqual([saved?.amount, saved?.upiRef], [900, '636512345678']);
+});

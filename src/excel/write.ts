@@ -29,9 +29,9 @@ function dropDowns(last: number, categoryCount: number): Validation[] {
   const out: Validation[] = [
     {
       range: `E${FIRST}:E${last}`,
-      formula: '"GPay,Cash,Bank"',
+      formula: '"GPay,PhonePe,Cash,Bank"',
       title: 'Payment method',
-      message: 'Choose GPay, Cash or Bank.',
+      message: 'Choose GPay, PhonePe, Cash or Bank.',
     },
     {
       range: `I${FIRST}:I${last}`,

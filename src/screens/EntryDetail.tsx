@@ -110,6 +110,7 @@ export function EntryDetail({ navigation, route }: Props<'Entry'>) {
             <Tag tone="warn">Missing, choose</Tag>
           </KV>
         )}
+        {!!e.upiRef && <KV k="UPI number" v={e.upiRef} />}
         {!!e.note && (
           <KV k="Note">
             <T style={s.value}>{e.note}</T>

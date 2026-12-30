@@ -15,12 +15,15 @@
 | <img src="docs/screens/people.png" width="240" alt="People: who is still to be paid, then workers, shops and services"> | <img src="docs/screens/person.png" width="240" alt="One person: payments and bills like a chat, with paid so far and to pay on top"> | <img src="docs/screens/statement.png" width="240" alt="Statement: every payment to one person, day by day, with a running total"> |
 | **Your house, stage by stage** | **Where the money went** | **Load an Excel** |
 | <img src="docs/screens/house.png" width="240" alt="House: the stage being built now, finished stages and what each one cost"> | <img src="docs/screens/reports.png" width="240" alt="Reports: spending by category, month, stage and person"> | <img src="docs/screens/check.png" width="240" alt="Check rows: the total and the people found, before anything is saved"> |
+| **Share a payment screenshot** | **Shared twice** | |
+| <img src="docs/screens/payment.png" width="240" alt="Check payment: amount, person, date and UPI number read from a payment screenshot, ready to save"> | <img src="docs/screens/repeat.png" width="240" alt="Check payment: a warning that this payment is already saved"> | |
 
 The pictures show a made-up house.
 
 ## What it does
 **Money**
 - Record a **payment** (money you paid), a **bill** (money you now owe) or a **return** (material sent back).
+- Paid with **Google Pay or PhonePe**? Share the payment screenshot to EngaVeedu. It reads the amount, date, name and UPI number, keeps the picture as proof, and warns you if that payment is already saved. You check it before it is saved.
 - Pay the same person again with one tap, and mark a bill as paid. The app only records this. It never sends money.
 - See what was changed on an entry and when, such as ₹20,000 to ₹25,000. Deleting asks first, then removes the entry and its history for good.
 - Set a budget and see how much is used and how much is still to pay.
@@ -102,6 +105,8 @@ Your own build is signed with a shared test key, so:
 |---|---|
 | `src/data` | Saving to the phone and the money rules. Nothing here is drawn |
 | `src/excel`, `src/backup`, `src/reports` | Excel files, Google Drive, and statements and lists to share |
+| `src/payments` | What a payment screenshot says, who it was paid to, and whether it is already saved |
+| `modules/read-text` | Reads the text in a picture on the phone, with ML Kit (Kotlin) |
 | `src/ui` | Building blocks without any house data, one in each file: buttons, cards, fields, the calendar |
 | `src/components` | Parts that know about people, money or the house and are used by several screens |
 | `src/screens` | One file for each screen. A big screen has its own folder, like `add-entry`, with its rules in a file that is tested |

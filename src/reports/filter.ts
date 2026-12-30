@@ -1,14 +1,15 @@
 import { dateLong, dateShort, rupees } from '../data/format';
-import type { AppData, Entry } from '../data/types';
+import type { AppData, Entry, Method } from '../data/types';
 import { categoryOf, escapeHtml, paidFor, STATEMENT_CSS } from './statement';
 import { weekday } from '../data/days';
 
-export type Way = 'all' | 'Cash' | 'GPay' | 'Bank' | 'none' | 'bills';
+export type Way = 'all' | Exclude<Method, ''> | 'none' | 'bills';
 export const WAYS: { value: Way; label: string }[] = [
   { value: 'all', label: 'All' },
   { value: 'bills', label: 'Bills' },
   { value: 'Cash', label: 'Cash' },
   { value: 'GPay', label: 'GPay' },
+  { value: 'PhonePe', label: 'PhonePe' },
   { value: 'Bank', label: 'Bank' },
   { value: 'none', label: 'No method' },
 ];
@@ -25,7 +26,9 @@ const namesOf = (d: AppData) => new Map(d.people.map((p) => [p.id, p.name]));
 
 /** What the search box looks in. */
 export const searchText = (e: Entry, person: string | undefined) =>
-  [e.description, person, e.category, e.note, e.amount, rupees(e.amount), dateLong(e.date)].join(' ').toLowerCase();
+  [e.description, person, e.category, e.note, e.upiRef, e.amount, rupees(e.amount), dateLong(e.date)]
+    .join(' ')
+    .toLowerCase();
 export const wordsOf = (q: string) => q.toLowerCase().split(/\s+/).filter(Boolean);
 /** Only payments have a method, so choosing one leaves bills and returns out. "bills" is the opposite: what is owed and sent back. */
 export const wayFits = (e: Entry, way: Way) =>
@@ -37,6 +40,7 @@ const WAY_TEXT: Record<Way, string> = {
   bills: 'Bills and returns',
   Cash: 'Paid by Cash',
   GPay: 'Paid by GPay',
+  PhonePe: 'Paid by PhonePe',
   Bank: 'Paid by Bank',
 };
 

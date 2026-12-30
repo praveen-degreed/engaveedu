@@ -1,5 +1,6 @@
 import * as SQLite from 'expo-sqlite';
 import { useSyncExternalStore } from 'react';
+import { isSamePayee } from '../payments/names';
 import { edited } from './history';
 import { DEFAULT_CATEGORIES } from './seed';
 import type { AppData, Category, Entry, House, NewEntry, NewPerson, NewPost, Person, Post } from './types';
@@ -284,6 +285,19 @@ export const updatePerson = (id: string, ch: Partial<NewPerson>) =>
     const x = { ...old, ...ch };
     await put('people', id, x);
     set({ ...data, people: data.people.map((p) => (p.id === id ? x : p)) });
+  });
+/** Remembers what a payment app calls this person. A name belongs to one person only, so the last choice wins. */
+export const rememberPayee = (id: string, name: string) =>
+  inTurn(async () => {
+    const people = data.people.map((p) => {
+      const others = p.payNames?.filter((n) => !isSamePayee(n, name)) ?? [];
+      if (p.id === id) return { ...p, payNames: [...others, name] };
+      return others.length === (p.payNames?.length ?? 0) ? p : { ...p, payNames: others };
+    });
+    await db.withTransactionAsync(async () => {
+      for (const [i, p] of people.entries()) if (p !== data.people[i]) await put('people', p.id, p);
+    });
+    set({ ...data, people });
   });
 /** Refuses while entries still name this person: returns false and changes nothing. */
 export const deletePerson = (id: string): Promise<boolean> =>

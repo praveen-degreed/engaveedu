@@ -9,7 +9,7 @@ import { type BottomTabBarProps, createBottomTabNavigator } from '@react-navigat
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { getData, loadStore, useData } from './src/data/store';
-import { hasReceived } from './src/excel/received';
+import { forgetReceived, receivedKind } from './src/data/received';
 import type { LineName } from './src/icons/names';
 import { Line } from './src/icons/Icon';
 import { Empty, T } from './src/ui';
@@ -19,6 +19,7 @@ import { Start } from './src/screens/Start';
 import { Home } from './src/screens/Home';
 import { Entries } from './src/screens/Entries';
 import { AddEntry } from './src/screens/add-entry/AddEntry';
+import { CheckPayment } from './src/screens/check-payment/CheckPayment';
 import { EntryDetail } from './src/screens/EntryDetail';
 import { Reports } from './src/screens/Reports';
 import { Categories } from './src/screens/Categories';
@@ -135,6 +136,8 @@ function Screens() {
       <Stack.Screen name="Start" component={Start} />
       <Stack.Screen name="Tabs" component={Tabs} />
       <Stack.Screen name="AddEntry" component={AddEntry} />
+      {/* A second picture opens its own page, so the first one is not lost. */}
+      <Stack.Screen name="CheckPayment" component={CheckPayment} getId={({ params }) => String(params.sent)} />
       <Stack.Screen name="Entry" component={EntryDetail} />
       <Stack.Screen name="Reports" component={Reports} />
       <Stack.Screen name="Categories" component={Categories} />
@@ -166,10 +169,16 @@ export default function App() {
   useEffect(load, [load]);
   useEffect(() => (state === 'ready' ? startBackups() : undefined), [state]);
   const nav = useNavigationContainerRef<Routes>();
-  /** Another app sent an Excel: open it, ready to check. A house without a name gets its name first. */
+  /** Another app sent an Excel or a payment picture: open it, ready to check. A house without a name gets its name first. */
   const openReceived = useCallback(() => {
-    if (!nav.isReady() || !hasReceived()) return;
-    if (getData().house.ready) nav.navigate('ImportExcel', { sent: Date.now() });
+    const kind = nav.isReady() ? receivedKind() : null;
+    if (!kind) return;
+    const { ready } = getData().house;
+    if (kind === 'picture') {
+      if (ready) return nav.navigate('CheckPayment', { sent: Date.now() });
+      forgetReceived();
+      Alert.alert('Name your house first', 'Then share the picture again, and the payment is filled in for you.');
+    } else if (ready) nav.navigate('ImportExcel', { sent: Date.now() });
     else Alert.alert('Your Excel is ready to load', 'Name your house first, then tap Load my Excel.');
   }, [nav]);
   useEffect(() => {
