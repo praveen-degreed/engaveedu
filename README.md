@@ -63,7 +63,7 @@ The pictures show a made-up house.
 ## Install or update the app
 1. On an Android phone, open the [latest release](https://github.com/praveen-degreed/engaveedu/releases/latest) and download the `.apk` file.
 2. Open the file. Android asks once to allow installs from your browser: allow it.
-3. The app tells you on Home when a newer version is here. Tap **Update**, then open the downloaded file. It installs over the old one and your data stays.
+3. The app tells you on Home when a newer version is here. Tap **Update**, then **Install now**. The first time, Android asks you to allow EngaVeedu to install updates. The app closes to install, so open it again. Your data stays. (Version 2.3.0 and older download in the browser.)
 
 Only install the APK from this page. It works on 64-bit ARM phones, which is nearly every phone sold today.
 
@@ -112,6 +112,7 @@ Your own build is signed with a shared test key, so:
 | `src/excel`, `src/backup`, `src/reports` | Excel files, Google Drive, and statements and lists to share |
 | `src/payments` | What a payment screenshot says, who it was paid to, and whether it is already saved |
 | `modules/read-text` | Reads the text in a picture on the phone, with ML Kit (Kotlin) |
+| `src/update`, `modules/app-update` | Finds a new version on GitHub, downloads it, checks it and installs it (Kotlin) |
 | `src/ui` | Building blocks without any house data, one in each file: buttons, cards, fields, the calendar |
 | `src/components` | Parts that know about people, money or the house and are used by several screens |
 | `src/screens` | One file for each screen. A big screen has its own folder, like `add-entry`, with its rules in a file that is tested |
