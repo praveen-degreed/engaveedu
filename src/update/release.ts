@@ -3,6 +3,8 @@ const PAGE = 'https://github.com/praveen-degreed/engaveedu/releases/';
 export interface Release {
   version: string;
   /** the app file on our own release page */ url: string;
+  /** in bytes */ size?: number;
+  /** SHA-256 GitHub worked out for the file. Without it the app does not install the file itself. */ sha256?: string;
 }
 
 const parts = (v: string) => /^v?(\d+)\.(\d+)\.(\d+)$/.exec(v)?.slice(1).map(Number);
@@ -20,8 +22,17 @@ export function isNewer(version: string, than: string): boolean {
 export function readRelease(answer: unknown): Release | null {
   const { tag_name: tag, assets } = (answer ?? {}) as { tag_name?: unknown; assets?: unknown };
   if (typeof tag !== 'string' || !parts(tag) || !Array.isArray(assets)) return null;
-  const url = assets
-    .map((a) => (a as { browser_download_url?: unknown } | null)?.browser_download_url)
-    .find((u): u is string => typeof u === 'string' && u.startsWith(`${PAGE}download/`) && u.endsWith('.apk'));
-  return url ? { version: tag.replace(/^v/, ''), url } : null;
+  const file = (assets as unknown[])
+    .map((a) => (a ?? {}) as { browser_download_url?: unknown; size?: unknown; digest?: unknown })
+    .find(
+      ({ browser_download_url: u }) => typeof u === 'string' && u.startsWith(`${PAGE}download/`) && u.endsWith('.apk'),
+    );
+  if (!file) return null;
+  const sha256 = typeof file.digest === 'string' ? /^sha256:([\da-f]{64})$/i.exec(file.digest)?.[1] : undefined;
+  return {
+    version: tag.replace(/^v/, ''),
+    url: file.browser_download_url as string,
+    ...(typeof file.size === 'number' && file.size > 0 && { size: file.size }),
+    ...(sha256 && { sha256 }),
+  };
 }

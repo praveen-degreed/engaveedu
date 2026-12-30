@@ -32,3 +32,15 @@ test('an answer that is not a release is ignored', () => {
   for (const x of [null, 'busy', { message: 'rate limit' }, { tag_name: 'latest', assets: [file('a.apk')] }])
     assert.equal(readRelease(x), null);
 });
+
+test('the size and checksum are kept, and a checksum that is not SHA-256 is left out', () => {
+  const sha256 = 'a1'.repeat(32);
+  const read = (x: object) => readRelease({ tag_name: 'v2.3.0', assets: [{ ...file('a.apk'), ...x }] });
+  assert.deepEqual(read({ size: 48, digest: `sha256:${sha256}` }), {
+    version: '2.3.0',
+    url: file('a.apk').browser_download_url,
+    size: 48,
+    sha256,
+  });
+  assert.equal(read({ digest: 'md5:1234' })?.sha256, undefined);
+});

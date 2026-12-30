@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { openUpdate } from './openUpdate';
 import { checkNow, getUpdate, useUpdate, version } from '../../update/check';
-import { Btn, Card, KV, say, showError } from '../../ui';
+import { Bar, Btn, Card, KV, say, showError, Sub } from '../../ui';
+import { useInstall } from './useInstall';
 
 /** The version on this phone, and a way to look for a newer one. */
 export function VersionCard() {
   const u = useUpdate();
+  const update = useInstall(u);
   const [busy, setBusy] = useState(false);
   const look = async () => {
     setBusy(true);
@@ -21,8 +22,20 @@ export function VersionCard() {
   return (
     <Card style={{ gap: 12 }}>
       <KV k="Version on this phone" v={version} last />
-      {u ? (
-        <Btn title={`Update to ${u.version}`} onPress={() => openUpdate(u)} />
+      {u && update.percent !== null ? (
+        <>
+          <Sub>{`Downloading ${u.version} · ${update.percent}%`}</Sub>
+          <Bar value={update.percent} of={100} />
+        </>
+      ) : u ? (
+        <>
+          {update.isReady && <Sub>The app closes. Then open it again.</Sub>}
+          <Btn
+            title={`${update.isReady ? 'Install' : 'Update to'} ${u.version}`}
+            busy={update.busy}
+            onPress={update.press}
+          />
+        </>
       ) : (
         <Btn title="Check for a new version" kind="soft" busy={busy} onPress={look} />
       )}

@@ -2,6 +2,7 @@ import { File, Paths } from 'expo-file-system';
 import { useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 import app from '../../app.json';
+import { dropDownloads } from './install';
 import { isNewer, readRelease, type Release } from './release';
 
 /** The version on this phone. A release is built only when its tag matches this one. */
@@ -58,6 +59,7 @@ const checkDaily = () => {
 
 /** Looks when the app opens or comes back, at most once a day. */
 export function startUpdateChecks() {
+  if (!getUpdate()) dropDownloads();
   checkDaily();
   const s = AppState.addEventListener('change', (now) => now === 'active' && checkDaily());
   return () => s.remove();
