@@ -1,3 +1,4 @@
+import { useNavigation } from '@react-navigation/native';
 import React, { useState } from 'react';
 import { Alert } from 'react-native';
 import { rupees, when } from '../data/format';
@@ -6,16 +7,18 @@ import { getData, getHouses, saveHouse, useCurrentHouse, useData } from '../data
 import * as excel from '../excel';
 import { Btn, Card, Field, Head, KV, Page, Row, showError, Sub } from '../ui';
 import { useLeaveGuard } from '../ui/leave';
-import type { Props } from '../ui/nav';
+import type { Nav } from '../ui/nav';
 import { getBackup, PROBLEM, saveExcelCopy, statusLine, useBackup } from '../backup/manager';
 import { fileName, letScreenDraw, share, writeTemp, XLSX } from '../data/files';
 import { readLastSave, writeLastSave } from '../backup/lastSave';
+import { LookPicker } from '../components/house/LookPicker';
 import { VersionCard } from '../components/update/VersionCard';
 import { readNumber } from '../data/input';
 
 /** Starts again for another house, so what was typed for one can never be saved on the other. */
-export const Settings = (p: Props<'Settings'>) => <HouseSettings key={useCurrentHouse()} {...p} />;
-function HouseSettings({ navigation }: Props<'Settings'>) {
+export const Settings = () => <HouseSettings key={useCurrentHouse()} />;
+function HouseSettings() {
+  const navigation = useNavigation<Nav>();
   const b = useBackup();
   const line = statusLine(b, useCurrentHouse());
   const d = useData();
@@ -79,7 +82,9 @@ function HouseSettings({ navigation }: Props<'Settings'>) {
       );
   };
   return (
-    <Page title="Settings" onBack={navigation.goBack}>
+    <Page title="Settings" tab>
+      <Head title="Look" />
+      <LookPicker />
       <Head title="Your house" />
       <Card style={{ gap: 14 }}>
         <Field

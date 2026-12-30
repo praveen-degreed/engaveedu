@@ -6,10 +6,11 @@ import { when } from '../data/format';
 import { getData, useCurrentHouse, useData } from '../data/store';
 import { Btn, Card, Field, KV, Page, Segments, Sub, T } from '../ui';
 import { type Props, restart } from '../ui/nav';
-import { C } from '../ui/theme';
+import { useLook } from '../ui/look';
 
 const plain = (t: string) => t.trim().replace(/\s+/g, ' ').toLowerCase();
 export function DeleteHouse({ navigation }: Props<'DeleteHouse'>) {
+  const look = useLook();
   const b = useBackup();
   const id = useCurrentHouse();
   const d = useData();
@@ -71,8 +72,8 @@ export function DeleteHouse({ navigation }: Props<'DeleteHouse'>) {
         </>
       )}
       {!both && !safe && (
-        <View style={{ backgroundColor: C.badBg, borderRadius: 16, padding: 14 }}>
-          <T size={14} color={C.bad}>
+        <View style={{ backgroundColor: look.badBg, borderRadius: look.round(16), padding: 14 }}>
+          <T size={14} color={look.bad}>
             {link?.at
               ? 'Some changes are not in the backup. They will be lost.'
               : 'This house has no backup. It cannot be brought back.'}

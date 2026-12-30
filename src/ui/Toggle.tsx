@@ -1,7 +1,7 @@
 import React from 'react';
-import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Pressable, Switch, View } from 'react-native';
 import { Sub, T } from './Text';
-import { C } from './theme';
+import { makeStyles, useLook } from './look';
 
 export function Toggle({
   label,
@@ -16,6 +16,8 @@ export function Toggle({
   onChange: (v: boolean) => void;
   last?: boolean;
 }) {
+  const look = useLook();
+  const s = useStyles();
   return (
     <Pressable
       onPress={() => onChange(!value)}
@@ -29,13 +31,13 @@ export function Toggle({
         {!!text && <Sub>{text}</Sub>}
       </View>
       <View pointerEvents="none" importantForAccessibility="no-hide-descendants">
-        <Switch value={value} trackColor={{ true: C.blue, false: C.edge }} thumbColor="#fff" />
+        <Switch value={value} trackColor={{ true: look.switchOn, false: look.edge }} thumbColor="#fff" />
       </View>
     </Pressable>
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = makeStyles((look) => ({
   toggle: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 8 },
-  line: { borderBottomWidth: 1, borderBottomColor: C.line },
-});
+  line: { borderBottomWidth: 1, borderBottomColor: look.line },
+}));

@@ -1,26 +1,31 @@
 import { useNavigation } from '@react-navigation/native';
 import React, { useMemo } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Pressable, ScrollView, View } from 'react-native';
 import { statusLine, useBackup } from '../backup/manager';
 import { dateShort, rupees, today } from '../data/format';
 import { payingFor, payments, totalSpent } from '../data/ledger';
 import { type Due, payAgain, payNext } from '../data/next';
 import { stageTotals } from '../data/stages';
 import { useCurrentHouse, useData } from '../data/store';
-import { HouseArt, Line, Pic } from '../icons/Icon';
+import { Line, Pic } from '../icons/Icon';
 import { categoryIcon } from '../icons/names';
-import { Btn, Card, Empty, Head, Hero, HeroScroll, IconBtn, Row, Sub, T } from '../ui';
+import { Bar, Block, Btn, Card, Empty, Head, Row, Sub, T } from '../ui';
 import { type Nav, openTab } from '../ui/nav';
-import { C } from '../ui/theme';
+import { makeStyles, useLook } from '../ui/look';
 import { UpdateCard } from '../components/update/UpdateCard';
-import { StageStrip } from '../components/house/StageStrip';
+import { StageBar } from '../components/house/StageBar';
+import { PayTile } from '../components/house/PayTile';
 import { EntryRow } from '../components/money/EntryRow';
 import { personIcon } from '../data/people';
 
-const DUE = 3;
+const DUE = 2;
 const payLabel = (x: Due) => (x.person.agreement ? 'Pay' : x.bill ? 'Mark as paid' : 'Add payment');
 export function Home() {
+  const look = useLook();
+  const s = useStyles();
   const backup = statusLine(useBackup(), useCurrentHouse());
+  const i = useSafeAreaInsets();
   const nav = useNavigation<Nav>();
   const d = useData();
   const { house, entries } = d;
@@ -34,71 +39,62 @@ export function Home() {
     [entries, month],
   );
   const people = useMemo(() => new Map(d.people.map((p) => [p.id, p])), [d.people]);
-  const art = Math.min(232, useWindowDimensions().width * 0.56);
   const over = house.budget > 0 && spent > house.budget;
   const at = stages.findIndex((x) => x.state === 'now');
   const due = next.reduce((a, x) => a + x.due, 0);
   return (
-    <HeroScroll bottom={130}>
-      <Hero>
-        <View style={s.top}>
+    <View style={{ flex: 1, backgroundColor: look.ground }}>
+      <ScrollView contentContainerStyle={{ paddingTop: i.top + 8, paddingBottom: 130, paddingHorizontal: 16, gap: 14 }}>
+        <Pressable
+          onPress={() => nav.navigate('Houses')}
+          accessibilityRole="button"
+          accessibilityLabel={`${house.name || 'My house'}. See all houses`}
+          style={({ pressed }) => [s.name, pressed && { opacity: 0.6 }]}
+        >
+          <T w="bold" size={32} numberOfLines={1} style={{ flexShrink: 1 }}>
+            {house.name || 'My house'}
+          </T>
+          <Line name="down" size={22} color={look.ink} />
+        </Pressable>
+        <Block on={look.hero}>
           <Pressable
-            onPress={() => nav.navigate('Houses')}
+            onPress={() => nav.navigate('Reports')}
             accessibilityRole="button"
-            accessibilityLabel={`${house.name || 'My house'}. See all houses`}
-            style={({ pressed }) => ({
-              flex: 1,
-              minHeight: 44,
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 4,
-              opacity: pressed ? 0.6 : 1,
-            })}
+            accessibilityLabel={`Total spent ${rupees(spent)}. See where the money went`}
+            style={({ pressed }) => pressed && { opacity: 0.7 }}
           >
-            <T w="semi" size={19} color="#fff" numberOfLines={1} style={{ flexShrink: 1 }}>
-              {house.name || 'My house'}
+            <View style={s.between}>
+              <Sub size={14} color={look.hero.ink}>
+                Total spent
+              </Sub>
+              <Line name="right" size={18} color={look.hero.ink} />
+            </View>
+            <T w="bold" size={36} color={look.hero.ink} numberOfLines={1} adjustsFontSizeToFit>
+              {rupees(spent)}
             </T>
-            <Line name="down" size={20} color="#fff" />
           </Pressable>
-          <IconBtn name="more" label="Settings" color="#fff" onPress={() => nav.navigate('Settings')} />
-        </View>
-        <Pressable
-          onPress={() => nav.navigate('Reports')}
-          accessibilityRole="button"
-          accessibilityLabel={`Total spent ${rupees(spent)}. See where the money went`}
-          style={{ alignSelf: 'flex-start', maxWidth: '100%' }}
-        >
-          <View style={s.label}>
-            <Sub color={C.onNavy}>Total spent</Sub>
-            <Line name="right" size={14} color={C.onNavy} />
-          </View>
-          <T w="bold" size={34} color="#fff" numberOfLines={1} adjustsFontSizeToFit>
-            {rupees(spent)}
-          </T>
-        </Pressable>
-        <Pressable
-          onPress={() => nav.navigate('Settings')}
-          accessibilityRole="button"
-          hitSlop={8}
-          style={[s.pill, over && { backgroundColor: '#FFE4DE' }]}
-        >
-          <T w="medium" size={13} color={over ? C.bad : '#fff'}>
-            {!house.budget
-              ? 'Set a budget'
-              : over
-                ? `${rupees(spent - house.budget)} over budget`
-                : `${Math.floor((spent / house.budget) * 100)}% of ${rupees(house.budget)}`}
-          </T>
-        </Pressable>
-        <View pointerEvents="none" style={{ alignItems: 'flex-end', marginTop: -26, marginRight: -8 }}>
-          <HouseArt width={art} />
-        </View>
-      </Hero>
-      <View style={s.body}>
+          <Pressable
+            onPress={() => openTab(nav, 'Settings')}
+            accessibilityRole="button"
+            hitSlop={8}
+            style={{ marginTop: 10, gap: 8 }}
+          >
+            {house.budget > 0 && <Bar on={look.hero} value={spent} of={house.budget} />}
+            <View style={over ? s.over : undefined}>
+              <T w="semi" size={14} color={over ? look.bad : look.hero.ink}>
+                {!house.budget
+                  ? 'Set a budget'
+                  : over
+                    ? `${rupees(spent - house.budget)} over budget`
+                    : `${Math.floor((spent / house.budget) * 100)}% of ${rupees(house.budget)}`}
+              </T>
+            </View>
+          </Pressable>
+        </Block>
         <UpdateCard />
         {stages.length > 0 ? (
           <Pressable
-            onPress={() => openTab(nav, 'House')}
+            onPress={() => nav.navigate('Stages')}
             accessibilityRole="button"
             style={({ pressed }) => pressed && { opacity: 0.8 }}
           >
@@ -109,7 +105,13 @@ export function Home() {
                 </T>
                 {at >= 0 && <Sub>{`${at + 1} of ${stages.length}`}</Sub>}
               </View>
-              <StageStrip list={stages} />
+              <StageBar list={stages} />
+              <View style={s.link}>
+                <T w="semi" size={14} color={look.accent}>
+                  Costs and site photos
+                </T>
+                <Line name="right" size={14} color={look.accent} />
+              </View>
             </Card>
           </Pressable>
         ) : (
@@ -117,7 +119,7 @@ export function Home() {
             <Row
               icon="site"
               title="Which stage is your house at?"
-              sub="See the cost of each stage"
+              sub="Stage costs and site photos"
               onPress={() => nav.navigate('Stages')}
               last
             />
@@ -154,46 +156,34 @@ export function Home() {
               right={next.length > DUE ? `See all ${rupees(due)}` : rupees(due)}
               onRight={next.length > DUE ? () => openTab(nav, 'People') : undefined}
             />
-            {next.slice(0, DUE).map((x) => (
-              <View key={x.person.id} style={s.due}>
-                <Row
+            <View style={{ flexDirection: 'row', gap: 12 }}>
+              {next.slice(0, DUE).map((x, k) => (
+                <PayTile
+                  key={x.person.id}
+                  on={look.tiles[k % look.tiles.length]}
                   icon={x.bill ? categoryIcon(x.bill.category) : personIcon(x.person)}
-                  title={x.person.name}
-                  sub={
+                  name={x.person.name}
+                  about={
                     x.person.agreement
-                      ? 'For finished work'
+                      ? payingFor(d, x.person) || 'For finished work'
                       : x.bill
-                        ? `Bill from ${dateShort(x.bill.date)}`
+                        ? x.bill.description || `Bill from ${dateShort(x.bill.date)}`
                         : 'Left of the agreed price'
                   }
-                  value={rupees(x.due)}
-                  onPress={() => nav.navigate('Person', { id: x.person.id })}
-                  last
+                  amount={rupees(x.due)}
+                  action={payLabel(x)}
+                  onOpen={() => nav.navigate('Person', { id: x.person.id })}
+                  onPay={() =>
+                    nav.navigate(
+                      'AddEntry',
+                      x.bill || x.person.agreement
+                        ? { personId: x.person.id, settle: true }
+                        : { personId: x.person.id },
+                    )
+                  }
                 />
-                <View style={[s.between, { paddingBottom: 12 }]}>
-                  <Sub numberOfLines={1} style={{ flex: 1 }}>
-                    {x.person.agreement ? payingFor(d, x.person) : (x.bill?.description ?? '')}
-                  </Sub>
-                  <Pressable
-                    onPress={() =>
-                      nav.navigate(
-                        'AddEntry',
-                        x.bill || x.person.agreement
-                          ? { personId: x.person.id, settle: true }
-                          : { personId: x.person.id },
-                      )
-                    }
-                    accessibilityRole="button"
-                    accessibilityLabel={`${payLabel(x)}, ${x.person.name}`}
-                    style={({ pressed }) => [s.pay, pressed && { opacity: 0.8 }]}
-                  >
-                    <T w="semi" size={14} color="#fff">
-                      {payLabel(x)}
-                    </T>
-                  </Pressable>
-                </View>
-              </View>
-            ))}
+              ))}
+            </View>
           </>
         )}
         {again.length > 0 && (
@@ -243,34 +233,32 @@ export function Home() {
             </Card>
           </>
         )}
-      </View>
-    </HeroScroll>
+      </ScrollView>
+      {/* The page scrolls under this, so the clock and battery stay readable. */}
+      <View pointerEvents="none" style={[s.clock, { height: i.top }]} />
+    </View>
   );
 }
-const s = StyleSheet.create({
-  top: { flexDirection: 'row', alignItems: 'center', marginRight: -10 },
-  label: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+const useStyles = makeStyles((look) => ({
+  clock: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: look.ground },
+  name: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 4 },
+  link: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
-  pill: {
+  over: {
     alignSelf: 'flex-start',
-    minHeight: 30,
-    justifyContent: 'center',
-    paddingHorizontal: 13,
-    borderRadius: 16,
-    backgroundColor: 'rgba(255,255,255,.16)',
-    marginTop: 4,
+    backgroundColor: look.badBg,
+    borderRadius: look.round(14),
+    paddingHorizontal: 12,
+    paddingVertical: 4,
   },
-  body: { marginTop: -36, paddingHorizontal: 16, gap: 14 },
-  due: { backgroundColor: '#fff', borderRadius: 22, borderWidth: 2, borderColor: '#FFD98A', paddingHorizontal: 14 },
-  pay: { backgroundColor: C.navy, borderRadius: 16, height: 44, paddingHorizontal: 18, justifyContent: 'center' },
   again: {
     flex: 1,
     minWidth: 0,
     alignItems: 'center',
     gap: 2,
-    backgroundColor: '#fff',
-    borderRadius: 20,
+    backgroundColor: look.card,
+    borderRadius: look.round(20),
     paddingVertical: 12,
     paddingHorizontal: 4,
   },
-});
+}));

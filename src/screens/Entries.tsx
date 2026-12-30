@@ -1,6 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import React, { useCallback, useDeferredValue, useMemo, useState } from 'react';
-import { Pressable, SectionList, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, SectionList, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dateShort, monthLong, rupees } from '../data/format';
 import { useData } from '../data/store';
@@ -8,7 +8,7 @@ import type { Entry } from '../data/types';
 import { Line } from '../icons/Icon';
 import { Btn, Chips, Empty, IconBtn, Sub, T } from '../ui';
 import type { Nav } from '../ui/nav';
-import { C, F } from '../ui/theme';
+import { makeStyles, useLook } from '../ui/look';
 import { CategorySheet } from '../components/money/CategorySheet';
 import { EntryRow } from '../components/money/EntryRow';
 import { searchText, type Way, wayFits, WAYS, wordsOf } from '../reports/filter';
@@ -33,6 +33,8 @@ function sums(list: Entry[]) {
   };
 }
 export function Entries() {
+  const look = useLook();
+  const s = useStyles();
   const nav = useNavigation<Nav>();
   const i = useSafeAreaInsets();
   const { entries, people, categories } = useData();
@@ -84,9 +86,9 @@ export function Entries() {
     setWhose(null);
   };
   return (
-    <View style={{ flex: 1, backgroundColor: C.ground, paddingTop: i.top + 8 }}>
+    <View style={{ flex: 1, backgroundColor: look.ground, paddingTop: i.top + 8 }}>
       <View style={s.bar}>
-        <T w="bold" size={22} accessibilityRole="header" style={{ flex: 1 }}>
+        <T w="bold" size={32} accessibilityRole="header" style={{ flex: 1 }}>
           Entries
         </T>
         {entries.length > 0 && (
@@ -96,7 +98,7 @@ export function Entries() {
             hitSlop={8}
             style={s.export}
           >
-            <T w="semi" size={14} color="#fff">
+            <T w="semi" size={14} color={look.onMain}>
               Export
             </T>
           </Pressable>
@@ -121,18 +123,20 @@ export function Entries() {
       ) : (
         <>
           <View style={s.search}>
-            <Line name="search" size={20} color={C.sub} />
+            <Line name="search" size={20} color={look.sub} />
             <TextInput
               value={q}
               onChangeText={setQ}
               placeholder="Search name, item or amount"
-              placeholderTextColor={C.sub}
+              placeholderTextColor={look.sub}
+              cursorColor={look.accent}
+              selectionHandleColor={look.accent}
               accessibilityLabel="Search entries"
               returnKeyType="search"
               autoCorrect={false}
               style={s.input}
             />
-            {!!q && <IconBtn name="cross" label="Clear search" color={C.sub} onPress={() => setQ('')} />}
+            {!!q && <IconBtn name="cross" label="Clear search" color={look.sub} onPress={() => setQ('')} />}
           </View>
           <View style={s.filters}>
             <Pressable
@@ -140,9 +144,9 @@ export function Entries() {
               accessibilityRole="button"
               accessibilityLabel={who ? `Person: ${names.get(who)}. Change` : 'Choose a person'}
               hitSlop={4}
-              style={[s.chip, !!who && { backgroundColor: C.navy }]}
+              style={[s.chip, !!who && { backgroundColor: look.main }]}
             >
-              <T w="semi" size={14} numberOfLines={1} color={who ? '#fff' : C.ink}>
+              <T w="semi" size={14} numberOfLines={1} color={who ? look.onMain : look.ink}>
                 {(who && names.get(who)) || 'Person'}
               </T>
             </Pressable>
@@ -151,9 +155,9 @@ export function Entries() {
               accessibilityRole="button"
               accessibilityLabel={cat ? `Category: ${cat}. Change` : 'Choose a category'}
               hitSlop={4}
-              style={[s.chip, !!cat && { backgroundColor: C.navy }]}
+              style={[s.chip, !!cat && { backgroundColor: look.main }]}
             >
-              <T w="semi" size={14} numberOfLines={1} color={cat ? '#fff' : C.ink}>
+              <T w="semi" size={14} numberOfLines={1} color={cat ? look.onMain : look.ink}>
                 {cat || 'Category'}
               </T>
             </Pressable>
@@ -237,9 +241,15 @@ export function Entries() {
     </View>
   );
 }
-const s = StyleSheet.create({
+const useStyles = makeStyles((look) => ({
   bar: { minHeight: 44, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center' },
-  export: { height: 38, borderRadius: 19, paddingHorizontal: 18, backgroundColor: C.blue, justifyContent: 'center' },
+  export: {
+    height: 38,
+    borderRadius: look.round(19),
+    paddingHorizontal: 18,
+    backgroundColor: look.main,
+    justifyContent: 'center',
+  },
   search: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -249,20 +259,20 @@ const s = StyleSheet.create({
     paddingLeft: 14,
     paddingRight: 4,
     height: 52,
-    borderRadius: 18,
-    backgroundColor: '#fff',
+    borderRadius: look.round(18),
+    backgroundColor: look.card,
   },
-  input: { flex: 1, height: 52, fontFamily: F.medium, fontSize: 16, color: C.ink, paddingVertical: 0 },
+  input: { flex: 1, height: 52, fontFamily: look.font.medium, fontSize: 16, color: look.ink, paddingVertical: 0 },
   filters: { flexDirection: 'row', gap: 8, paddingLeft: 16, marginTop: 12 },
   chip: {
     height: 40,
     maxWidth: 124,
-    borderRadius: 20,
+    borderRadius: look.round(20),
     paddingHorizontal: 16,
-    backgroundColor: '#fff',
+    backgroundColor: look.card,
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: C.edge,
+    borderColor: look.edge,
   },
   total: {
     flexDirection: 'row',
@@ -282,7 +292,7 @@ const s = StyleSheet.create({
     paddingBottom: 8,
     paddingHorizontal: 2,
   },
-  item: { backgroundColor: C.card, paddingHorizontal: 14 },
-  first: { borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingTop: 2 },
-  last: { borderBottomLeftRadius: 22, borderBottomRightRadius: 22, paddingBottom: 2 },
-});
+  item: { backgroundColor: look.card, paddingHorizontal: 14 },
+  first: { borderTopLeftRadius: look.cardCorner, borderTopRightRadius: look.cardCorner, paddingTop: 2 },
+  last: { borderBottomLeftRadius: look.cardCorner, borderBottomRightRadius: look.cardCorner, paddingBottom: 2 },
+}));

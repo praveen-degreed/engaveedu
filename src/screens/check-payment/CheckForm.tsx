@@ -34,14 +34,14 @@ import {
 } from '../../ui';
 import { useLeaveGuard } from '../../ui/leave';
 import type { Props } from '../../ui/nav';
-import { C } from '../../ui/theme';
+import { useLook } from '../../ui/look';
 import { changeForm, changeQuantity, quickCategories, readForm, type Form } from '../add-entry/form';
 import { WhatSheet } from '../add-entry/WhatSheet';
 import { Amount } from './Amount';
 import { findInHouses, formFrom, noticeFor, type HouseData } from './check';
 
 /** Screens that can hold typing that was not saved. The house cannot be changed under them. */
-const FORMS = ['AddEntry', 'EditPerson', 'EditAgreement', 'ExtraWork', 'AddPost', 'Stages', 'ImportExcel', 'Start'];
+const FORMS = ['AddEntry', 'EditPerson', 'EditAgreement', 'ExtraWork', 'AddPost', 'EditStages', 'ImportExcel', 'Start'];
 type Open = 'amount' | 'person' | 'what' | 'category' | 'date' | 'method' | 'house';
 
 /** What was read from the picture, ready to change and save. */
@@ -52,6 +52,7 @@ export function CheckForm({
   read: found,
   houses,
 }: Props<'CheckPayment'> & { picture: string; read: PaymentRead; houses: HouseData[] }) {
+  const look = useLook();
   const d = useData();
   const open = useCurrentHouse();
   const [first] = useState(() => formFrom(d, found));
@@ -184,7 +185,7 @@ export function CheckForm({
       footer={
         <View style={{ flex: 1, gap: 8 }}>
           {tried && !!read.problem && (
-            <T size={14} color={C.bad} accessibilityLiveRegion="polite" style={{ textAlign: 'center' }}>
+            <T size={14} color={look.bad} accessibilityLiveRegion="polite" style={{ textAlign: 'center' }}>
               {read.problem}
             </T>
           )}

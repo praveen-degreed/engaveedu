@@ -1,8 +1,8 @@
 import React from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable } from 'react-native';
 import { Pic } from '../icons/Icon';
 import type { PicName } from '../icons/names';
-import { C } from './theme';
+import { makeStyles, useLook } from './look';
 import { T } from './Text';
 
 /** Picture choice in a grid (categories, trades). */
@@ -21,6 +21,8 @@ export function PicChoice({
   width?: `${number}%`;
   /** shares a row equally with the others */ flex?: boolean;
 }) {
+  const look = useLook();
+  const s = useStyles();
   return (
     <Pressable
       onPress={onPress}
@@ -29,7 +31,7 @@ export function PicChoice({
       style={[
         s.pick,
         flex ? { flex: 1, minWidth: 0 } : { width },
-        on && { borderColor: C.blue, backgroundColor: C.pick },
+        on && { borderColor: look.main, backgroundColor: look.picked },
       ]}
     >
       <Pic name={icon} size={46} />
@@ -40,15 +42,15 @@ export function PicChoice({
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = makeStyles((look) => ({
   pick: {
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#fff',
-    borderRadius: 18,
+    backgroundColor: look.card,
+    borderRadius: look.round(18),
     paddingVertical: 10,
     paddingHorizontal: 4,
     borderWidth: 2,
     borderColor: 'transparent',
   },
-});
+}));

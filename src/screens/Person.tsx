@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Alert, FlatList, Image, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, FlatList, Image, Linking, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { rupees } from '../data/format';
 import { progressOf } from '../data/agreement';
@@ -9,9 +9,9 @@ import { dropUnusedPhotos, photoUri } from '../data/photos';
 import { deletePerson, useData } from '../data/store';
 import type { Entry, EntryKind } from '../data/types';
 import { Line } from '../icons/Icon';
-import { Avatar, Bar, Btn, Chips, Empty, IconBtn, Menu, Page, Row, showError, Sub, T } from '../ui';
+import { Avatar, Bar, Block, Btn, Chips, Empty, IconBtn, Menu, Page, Row, showError, Sub, T } from '../ui';
 import type { Props } from '../ui/nav';
-import { C } from '../ui/theme';
+import { makeStyles, useLook } from '../ui/look';
 import { dayLabel } from '../data/days';
 import { describePerson } from '../data/people';
 import { categoryOf, paidFor } from '../reports/statement';
@@ -26,10 +26,12 @@ const Bubble = React.memo(function Bubble({
   showCategory: boolean;
   onOpen: (id: string) => void;
 }) {
+  const look = useLook();
+  const s = useStyles();
   const bill = e.kind === 'bill';
   const what = e.description || e.category || 'Payment';
   const state = bill ? 'Bill' : e.kind === 'return' ? 'Returned' : e.method ? `Paid by ${e.method}` : 'Paid';
-  const color = bill ? C.warn : C.ok;
+  const color = bill ? look.warn : look.ok;
   return (
     <Pressable
       onPress={() => onOpen(e.id)}
@@ -66,6 +68,8 @@ const Bubble = React.memo(function Bubble({
 
 type Item = { id: string; day?: string; entry?: Entry };
 export function Person({ navigation, route }: Props<'Person'>) {
+  const look = useLook();
+  const s = useStyles();
   const i = useSafeAreaInsets();
   const d = useData();
   const p = d.people.find((x) => x.id === route.params.id);
@@ -134,7 +138,7 @@ export function Person({ navigation, route }: Props<'Person'>) {
   };
   const paid = only ? kinds.find((k) => k.name === only)!.paid : l.paid;
   return (
-    <View style={{ flex: 1, backgroundColor: C.ground, paddingTop: i.top + 8 }}>
+    <View style={{ flex: 1, backgroundColor: look.ground, paddingTop: i.top + 8 }}>
       <View style={s.top}>
         <IconBtn name="back" label="Back" onPress={navigation.goBack} />
         <Avatar name={p.name} />
@@ -144,30 +148,30 @@ export function Person({ navigation, route }: Props<'Person'>) {
           </T>
           <Sub numberOfLines={1}>{about.text}</Sub>
         </View>
-        {!!p.phone && <IconBtn name="call" label={`Call ${p.name}`} color={C.blue} onPress={call} />}
+        {!!p.phone && <IconBtn name="call" label={`Call ${p.name}`} color={look.accent} onPress={call} />}
         <IconBtn name="more" label="More" onPress={() => setMenu(true)} />
       </View>
-      <View style={s.sums}>
+      <Block on={look.person} style={s.sums}>
         <View style={{ flexDirection: 'row', gap: 12 }}>
           <View style={{ flex: 1 }}>
-            <Sub color={C.onNavy} numberOfLines={1}>
+            <Sub color={look.person.ink} numberOfLines={1}>
               {only ? `Paid for ${only}` : 'Paid so far'}
             </Sub>
-            <T w="semi" size={19} color="#fff" numberOfLines={1} adjustsFontSizeToFit>
+            <T w="bold" size={22} color={look.person.ink} numberOfLines={1} adjustsFontSizeToFit>
               {rupees(paid)}
             </T>
           </View>
           <View style={{ flex: 1 }}>
-            <Sub color={C.onNavy}>{a ? 'To pay now' : 'To pay'}</Sub>
-            <T w="semi" size={19} color={l.due > 0 ? '#FFD98A' : '#fff'} numberOfLines={1} adjustsFontSizeToFit>
+            <Sub color={look.person.ink}>{a ? 'To pay now' : 'To pay'}</Sub>
+            <T w="bold" size={22} color={look.person.ink} numberOfLines={1} adjustsFontSizeToFit>
               {rupees(l.due)}
             </T>
           </View>
         </View>
         {a && (
           <>
-            <Bar dark value={l.against} of={l.billed} />
-            <Sub color={C.onNavy}>
+            <Bar on={look.person} value={l.against} of={l.billed} />
+            <Sub color={look.person.ink}>
               {l.early > 0
                 ? `${rupees(l.early)} paid early · ${rupees(l.left)} left in total`
                 : `Work finished ${rupees(l.finished)} · ${rupees(l.left)} left in total`}
@@ -176,15 +180,15 @@ export function Person({ navigation, route }: Props<'Person'>) {
         )}
         {!a && agreed > 0 && (
           <>
-            <Bar dark value={l.against} of={l.billed} />
-            <Sub color={C.onNavy}>
+            <Bar on={look.person} value={l.against} of={l.billed} />
+            <Sub color={look.person.ink}>
               {l.billed === agreed
                 ? `Agreed ${rupees(agreed)}`
                 : `Agreed ${rupees(agreed)}, with bills ${rupees(l.billed)}`}
             </Sub>
           </>
         )}
-      </View>
+      </Block>
       <View style={s.deal}>
         <Row
           icon="sheet"
@@ -267,31 +271,30 @@ export function Person({ navigation, route }: Props<'Person'>) {
     </View>
   );
 }
-const s = StyleSheet.create({
+const useStyles = makeStyles((look) => ({
   top: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingBottom: 10 },
-  sums: {
+  sums: { marginHorizontal: 16, paddingVertical: 14, gap: 8 },
+  deal: {
     marginHorizontal: 16,
-    backgroundColor: C.navy,
-    borderRadius: 22,
-    paddingHorizontal: 18,
-    paddingVertical: 13,
-    gap: 8,
+    marginTop: 10,
+    backgroundColor: look.card,
+    borderRadius: look.cardCorner,
+    paddingHorizontal: 14,
   },
-  deal: { marginHorizontal: 16, marginTop: 10, backgroundColor: '#fff', borderRadius: 20, paddingHorizontal: 14 },
   list: { flexGrow: 1, justifyContent: 'flex-end', paddingHorizontal: 16, paddingVertical: 10 },
   turn: { transform: [{ scaleY: -1 }] },
   day: { textAlign: 'center', marginTop: 12, marginBottom: 6 },
   bubble: {
     maxWidth: '82%',
     minWidth: 190,
-    borderRadius: 22,
+    borderRadius: look.round(22),
     paddingHorizontal: 16,
     paddingVertical: 11,
     marginBottom: 8,
   },
-  mine: { alignSelf: 'flex-end', backgroundColor: '#D9E7FF', borderBottomRightRadius: 6 },
-  theirs: { alignSelf: 'flex-start', backgroundColor: '#fff', borderBottomLeftRadius: 6 },
+  mine: { alignSelf: 'flex-end', backgroundColor: look.picked, borderBottomRightRadius: look.round(6) },
+  theirs: { alignSelf: 'flex-start', backgroundColor: look.card, borderBottomLeftRadius: look.round(6) },
   state: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  thumb: { width: 64, height: 64, borderRadius: 12, backgroundColor: C.soft },
+  thumb: { width: 64, height: 64, borderRadius: look.round(12), backgroundColor: look.soft },
   foot: { flexDirection: 'row', gap: 12, paddingHorizontal: 16, paddingTop: 10 },
-});
+}));

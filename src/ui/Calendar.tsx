@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { dateLong, isoDate, monthLong, today } from '../data/format';
 import { Card } from './Card';
 import { IconBtn } from './IconBtn';
 import { T } from './Text';
-import { C } from './theme';
+import { makeStyles, useLook } from './look';
 
 const WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -19,6 +19,8 @@ function weeksOf(year: number, month: number): (number | null)[][] {
 
 /** One month at a time, starting at the chosen day. Days after `latest` are off. */
 export function Calendar({ value, onPick, latest }: { value: string; onPick: (iso: string) => void; latest?: string }) {
+  const look = useLook();
+  const s = useStyles();
   const [view, setView] = useState(() => {
     const [year, month] = value.split('-').map(Number);
     return { year, month };
@@ -47,7 +49,7 @@ export function Calendar({ value, onPick, latest }: { value: string; onPick: (is
         style={s.day}
       >
         <View style={[s.dot, on && s.chosen, !on && iso === today() && s.today]}>
-          <T w={on ? 'bold' : 'medium'} color={on ? '#fff' : off ? C.edge : C.ink}>
+          <T w={on ? 'bold' : 'medium'} color={on ? look.onMain : off ? look.edge : look.ink}>
             {d}
           </T>
         </View>
@@ -67,7 +69,7 @@ export function Calendar({ value, onPick, latest }: { value: string; onPick: (is
       <View style={s.week}>
         {WEEK.map((d) => (
           <View key={d} style={s.head}>
-            <T size={12} color={C.sub}>
+            <T size={12} color={look.sub}>
               {d}
             </T>
           </View>
@@ -82,12 +84,12 @@ export function Calendar({ value, onPick, latest }: { value: string; onPick: (is
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = makeStyles((look) => ({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   week: { flexDirection: 'row' },
   head: { flex: 1, alignItems: 'center', paddingVertical: 4 },
   day: { flex: 1, height: 46, alignItems: 'center', justifyContent: 'center' },
-  dot: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  chosen: { backgroundColor: C.blue },
-  today: { borderWidth: 1.5, borderColor: C.blue },
-});
+  dot: { width: 40, height: 40, borderRadius: look.round(20), alignItems: 'center', justifyContent: 'center' },
+  chosen: { backgroundColor: look.main },
+  today: { borderWidth: 1.5, borderColor: look.main },
+}));

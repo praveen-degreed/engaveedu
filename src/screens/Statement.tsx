@@ -6,7 +6,7 @@ import { dateLong, today } from '../data/format';
 import { useData } from '../data/store';
 import { Btn, Card, Chips, DateField, Empty, MultiChips, Page, Sheet, showError, Sub, T, Toggle } from '../ui';
 import type { Props } from '../ui/nav';
-import { C } from '../ui/theme';
+import { useLook } from '../ui/look';
 import { StatementSheet } from '../components/people/StatementSheet';
 import { copyTemp, fileName, share } from '../data/files';
 import {
@@ -23,6 +23,7 @@ import {
 const WIDTH = 1080 / PixelRatio.get();
 const SCALE = WIDTH / 360;
 export function Statement({ navigation, route }: Props<'Statement'>) {
+  const look = useLook();
   const d = useData();
   const p = d.people.find((x) => x.id === route.params.personId);
   const now = today();
@@ -125,7 +126,7 @@ export function Statement({ navigation, route }: Props<'Statement'>) {
     />
   );
   return (
-    <View style={{ flex: 1, backgroundColor: C.ground }}>
+    <View style={{ flex: 1, backgroundColor: look.ground }}>
       {/* Drawn behind the page only while a picture is made. */}
       {shot && (
         <View
@@ -135,7 +136,7 @@ export function Statement({ navigation, route }: Props<'Statement'>) {
           pointerEvents="none"
           importantForAccessibility="no-hide-descendants"
           onLayout={() => laidOut.current?.()}
-          style={{ position: 'absolute', top: 0, left: 0, width: WIDTH, backgroundColor: '#fff' }}
+          style={{ position: 'absolute', top: 0, left: 0, width: WIDTH, backgroundColor: look.card }}
         >
           <StatementSheet s={s} page={shot} period={isPeriod} k={SCALE} madeOn={now} />
         </View>
@@ -172,7 +173,7 @@ export function Statement({ navigation, route }: Props<'Statement'>) {
             </>
           )}
           {wrong && (
-            <T size={14} color={C.bad} accessibilityLiveRegion="polite">
+            <T size={14} color={look.bad} accessibilityLiveRegion="polite">
               The From date is after the To date. Change one of them.
             </T>
           )}

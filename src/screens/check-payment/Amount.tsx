@@ -2,10 +2,11 @@ import React from 'react';
 import { Pressable } from 'react-native';
 import { showAmount } from '../../data/amount';
 import { Sub, T } from '../../ui';
-import { C } from '../../ui/theme';
+import { useLook } from '../../ui/look';
 
 /** The big amount. With onPress it can be changed. */
 export function Amount({ text, caption, onPress }: { text: string; caption?: string; onPress?: () => void }) {
+  const look = useLook();
   return (
     <Pressable
       onPress={onPress}
@@ -15,11 +16,11 @@ export function Amount({ text, caption, onPress }: { text: string; caption?: str
       style={{ alignItems: 'center' }}
     >
       {!!caption && <Sub>{caption}</Sub>}
-      <T w="bold" size={42} color={text ? C.ink : C.edge} numberOfLines={1} adjustsFontSizeToFit>
+      <T w="bold" size={42} color={text ? look.ink : look.edge} numberOfLines={1} adjustsFontSizeToFit>
         {showAmount(text)}
       </T>
       {!!onPress && (
-        <T w="semi" size={14} color={C.blue}>
+        <T w="semi" size={14} color={look.accent}>
           {text ? 'Change' : 'Type the amount'}
         </T>
       )}

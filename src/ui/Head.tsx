@@ -1,18 +1,19 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { C } from './theme';
+import { useLook } from './look';
 import { Sub, T } from './Text';
 
 export function Head({ title, right, onRight }: { title: string; right?: string; onRight?: () => void }) {
+  const look = useLook();
   return (
     <View style={s.head}>
-      <T w="semi" size={16}>
+      <T w="bold" size={18}>
         {title}
       </T>
       {!!right &&
         (onRight ? (
           <Pressable onPress={onRight} hitSlop={12} accessibilityRole="button">
-            <T w="semi" size={14} color={C.blue}>
+            <T w="semi" size={14} color={look.accent}>
               {right}
             </T>
           </Pressable>

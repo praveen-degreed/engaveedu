@@ -1,8 +1,9 @@
 import React from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 import { Line } from '../../icons/Icon';
 import { T } from '../../ui';
 import type { Digit } from '../../data/amount';
+import { makeStyles, useLook } from '../../ui/look';
 
 const ROWS: Digit[][] = [
   ['1', '2', '3'],
@@ -12,6 +13,8 @@ const ROWS: Digit[][] = [
 ];
 /** Number buttons for an amount. Holding the last one clears it all. */
 export function Keypad({ onDigit, onClear }: { onDigit: (k: Digit) => void; onClear: () => void }) {
+  const look = useLook();
+  const s = useStyles();
   const small = useWindowDimensions().height < 700; // leaves room for the rest of the form
   return (
     <View style={{ gap: 6 }}>
@@ -24,7 +27,7 @@ export function Keypad({ onDigit, onClear }: { onDigit: (k: Digit) => void; onCl
               onLongPress={k === 'back' ? onClear : undefined}
               accessibilityRole="button"
               accessibilityLabel={k === 'back' ? 'Delete the last number' : k === '.' ? 'Point' : k}
-              style={({ pressed }) => [s.button, small && { height: 40 }, pressed && { backgroundColor: '#D5E1F9' }]}
+              style={({ pressed }) => [s.button, small && { height: 40 }, pressed && { backgroundColor: look.soft }]}
             >
               {k === 'back' ? <Line name="erase" size={26} /> : <T size={23}>{k}</T>}
             </Pressable>
@@ -34,13 +37,13 @@ export function Keypad({ onDigit, onClear }: { onDigit: (k: Digit) => void; onCl
     </View>
   );
 }
-const s = StyleSheet.create({
+const useStyles = makeStyles((look) => ({
   button: {
     flex: 1,
     height: 50,
-    borderRadius: 16,
-    backgroundColor: '#fff',
+    borderRadius: look.round(16),
+    backgroundColor: look.card,
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));

@@ -38,7 +38,7 @@ export type LineName =
   | 'list'
   | 'plus'
   | 'users'
-  | 'site'
+  | 'settings'
   | 'back'
   | 'bell'
   | 'search'

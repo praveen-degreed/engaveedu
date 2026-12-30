@@ -20,6 +20,10 @@
 | **Agreement** | | |
 | <img src="docs/screens/agreement.png" width="240" alt="Agreement: the price, the payment steps that are finished and paid, and extra work"> | | |
 
+**Three looks, light or dark**
+
+<img src="docs/screens/looks.png" alt="Home in the Colour, Calm and Bold looks, then Colour and Bold in dark">
+
 The pictures show a made-up house.
 
 ## What it does
@@ -53,6 +57,10 @@ The pictures show a made-up house.
 - Set the stages, such as foundation, first floor and plastering, and tap the one being built. New payments go into it.
 - See what each stage cost, with its photos and notes.
 - Older payments have no stage until you choose one, many at a time.
+
+**Looks**
+- Choose Colour, Calm or Bold in Settings. Each one can be light, dark, or the same as your phone.
+- Receipts and statements you send stay on white paper in every look.
 
 **Backup**
 - Turn on Google Drive backup to save your entries, photos and an Excel copy in your own Drive. Each house has its own folder inside one `EngaVeedu` folder.

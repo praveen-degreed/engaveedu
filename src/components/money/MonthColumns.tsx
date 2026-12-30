@@ -1,8 +1,8 @@
 import React, { useRef } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { monthName, rupees, rupeesShort } from '../../data/format';
 import { T } from '../../ui';
-import { C } from '../../ui/theme';
+import { makeStyles, useLook } from '../../ui/look';
 
 export interface MonthRow {
   month: string;
@@ -22,6 +22,8 @@ export function MonthColumns({
   selected?: string;
   onSelect?: (month: string) => void;
 }) {
+  const look = useLook();
+  const s = useStyles();
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const max = Math.max(1, ...rows.map((r) => r.labour + r.other));
   const years = new Set(rows.map((r) => r.month.slice(0, 4))).size > 1;
@@ -44,13 +46,15 @@ export function MonthColumns({
             {r.labour > 0 && <View style={[s.lab, { height: tall(r.labour) }]} />}
           </View>
         ) : (
-          <View style={[s.barBox, s.top, { height: tall(total), backgroundColor: on ? C.blue : '#BDD0F7' }]} />
+          <View
+            style={[s.barBox, s.top, { height: tall(total), backgroundColor: look.chart[0], opacity: on ? 1 : 0.5 }]}
+          />
         )}
-        <T size={12} w={on ? 'semi' : 'medium'} color={on ? C.ink : C.sub} style={{ marginTop: 4 }}>
+        <T size={12} w={on ? 'semi' : 'medium'} color={on ? look.ink : look.sub} style={{ marginTop: 4 }}>
           {monthName(r.month)}
         </T>
         {years && (
-          <T size={11} color={C.sub}>
+          <T size={11} color={look.sub}>
             {i === 0 || r.month.endsWith('-01') ? r.month.slice(0, 4) : ' '}
           </T>
         )}
@@ -86,11 +90,16 @@ export function MonthColumns({
     </ScrollView>
   );
 }
-const s = StyleSheet.create({
+const useStyles = makeStyles((look) => ({
   wrap: { flexDirection: 'row', alignItems: 'flex-end', minHeight: PLOT + 48 },
   col: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', alignSelf: 'stretch' },
   value: { width: 72, alignItems: 'center', marginBottom: 3 },
   barBox: { width: '64%', maxWidth: 38 },
-  top: { backgroundColor: '#A9C1F5', borderTopLeftRadius: 6, borderTopRightRadius: 6 },
-  lab: { backgroundColor: C.blue, marginTop: 2, borderBottomLeftRadius: 2, borderBottomRightRadius: 2 },
-});
+  top: { backgroundColor: look.chart[1], borderTopLeftRadius: look.round(6), borderTopRightRadius: look.round(6) },
+  lab: {
+    backgroundColor: look.chart[0],
+    marginTop: 2,
+    borderBottomLeftRadius: look.round(2),
+    borderBottomRightRadius: look.round(2),
+  },
+}));

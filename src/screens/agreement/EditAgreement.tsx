@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
+import { BackHandler, Pressable, View } from 'react-native';
 import { PartSheet } from '../../components/agreement/PartSheet';
 import { PriceCard } from '../../components/agreement/PriceCard';
 import { StepSheet } from '../../components/agreement/StepSheet';
@@ -45,7 +45,7 @@ import {
 } from '../../ui';
 import { useLeaveGuard } from '../../ui/leave';
 import type { Props } from '../../ui/nav';
-import { C } from '../../ui/theme';
+import { makeStyles, useLook } from '../../ui/look';
 import { useEntryPhotos } from '../add-entry/useEntryPhotos';
 import { emptyPart, firstAgreement, PRICINGS, readyToSave } from './form';
 
@@ -68,6 +68,8 @@ function AgreementForm({
   person,
   paid,
 }: Props<'EditAgreement'> & { person: Person; paid: Entry[] }) {
+  const look = useLook();
+  const st = useStyles();
   const isNew = !person.agreement;
   const [first] = useState(() => firstAgreement(person));
   const [a, setA] = useState(first);
@@ -164,7 +166,7 @@ function AgreementForm({
   const footer = (
     <View style={{ flex: 1, gap: 8 }}>
       {tried && !!problem && (
-        <T size={14} color={C.bad} accessibilityLiveRegion="polite" style={{ textAlign: 'center' }}>
+        <T size={14} color={look.bad} accessibilityLiveRegion="polite" style={{ textAlign: 'center' }}>
           {problem}
         </T>
       )}
@@ -195,7 +197,7 @@ function AgreementForm({
                 {s.name}
               </T>
               <View style={st.percent}>
-                <T w="semi" size={14} color={C.blue}>
+                <T w="semi" size={14} color={look.accent}>
                   {`${plain(s.percent)}%`}
                 </T>
               </View>
@@ -267,7 +269,7 @@ function AgreementForm({
                 ? `${now.parts.length} ${now.parts.length === 1 ? 'item' : 'items'}`
                 : `${plain(totalArea(now))} sq ft`}
             </T>
-            <T w="bold" size={16} color={C.blue}>
+            <T w="bold" size={16} color={look.accent}>
               {rupees(basePrice(now))}
             </T>
           </View>
@@ -357,17 +359,21 @@ function AgreementForm({
   );
 }
 
-const AddLine = ({ title, onPress }: { title: string; onPress: () => void }) => (
-  <Pressable
-    onPress={onPress}
-    accessibilityRole="button"
-    style={({ pressed }) => [st.add, pressed && { opacity: 0.6 }]}
-  >
-    <T w="semi" color={C.blue}>{`+ ${title}`}</T>
-  </Pressable>
-);
+const AddLine = ({ title, onPress }: { title: string; onPress: () => void }) => {
+  const look = useLook();
+  const st = useStyles();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      style={({ pressed }) => [st.add, pressed && { opacity: 0.6 }]}
+    >
+      <T w="semi" color={look.accent}>{`+ ${title}`}</T>
+    </Pressable>
+  );
+};
 
-const st = StyleSheet.create({
+const useStyles = makeStyles((look) => ({
   total: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: -4 },
   step: {
     flexDirection: 'row',
@@ -376,8 +382,8 @@ const st = StyleSheet.create({
     minHeight: 56,
     paddingVertical: 9,
     borderBottomWidth: 1,
-    borderBottomColor: C.line,
+    borderBottomColor: look.line,
   },
-  percent: { backgroundColor: C.soft, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4 },
+  percent: { backgroundColor: look.soft, borderRadius: look.round(10), paddingHorizontal: 10, paddingVertical: 4 },
   add: { minHeight: 52, justifyContent: 'center' },
-});
+}));

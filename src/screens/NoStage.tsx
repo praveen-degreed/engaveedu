@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { Alert, Pressable, SectionList, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, SectionList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dateShort, monthLong, rupees } from '../data/format';
 import { stageOf, stagesByDate, stagesOf } from '../data/stages';
@@ -8,14 +8,18 @@ import type { Entry } from '../data/types';
 import { Line } from '../icons/Icon';
 import { Btn, Card, Empty, IconBtn, Row, saveFailed, say, Sheet, Sub, T } from '../ui';
 import type { Props } from '../ui/nav';
-import { C } from '../ui/theme';
+import { makeStyles, useLook } from '../ui/look';
 import { stagePic } from '../components/house/look';
 
-const Tick = ({ on }: { on: boolean }) => (
-  <View style={[s.tick, on && { backgroundColor: C.blue, borderColor: C.blue }]}>
-    {on && <Line name="tick" size={16} color="#fff" />}
-  </View>
-);
+const Tick = ({ on }: { on: boolean }) => {
+  const look = useLook();
+  const s = useStyles();
+  return (
+    <View style={[s.tick, on && { backgroundColor: look.main, borderColor: look.main }]}>
+      {on && <Line name="tick" size={16} color={look.onMain} />}
+    </View>
+  );
+};
 const Item = React.memo(function Item({
   e,
   person,
@@ -29,6 +33,7 @@ const Item = React.memo(function Item({
   last: boolean;
   onToggle: (id: string) => void;
 }) {
+  const s = useStyles();
   return (
     <Pressable
       onPress={() => onToggle(e.id)}
@@ -50,6 +55,8 @@ const Item = React.memo(function Item({
 });
 /** Entries without a stage, to put into one many at a time. The person decides: dates are only an offer. */
 export function NoStage({ navigation }: Props<'NoStage'>) {
+  const look = useLook();
+  const s = useStyles();
   const i = useSafeAreaInsets();
   const d = useData();
   const [on, setOn] = useState<Set<string>>(new Set());
@@ -114,10 +121,10 @@ export function NoStage({ navigation }: Props<'NoStage'>) {
     );
   };
   return (
-    <View style={{ flex: 1, backgroundColor: C.ground, paddingTop: i.top + 8 }}>
+    <View style={{ flex: 1, backgroundColor: look.ground, paddingTop: i.top + 8 }}>
       <View style={s.bar}>
         <IconBtn name="back" label="Back" onPress={navigation.goBack} />
-        <T w="semi" size={21} accessibilityRole="header" style={{ flex: 1 }}>
+        <T w="bold" size={22} accessibilityRole="header" style={{ flex: 1 }}>
           No stage yet
         </T>
       </View>
@@ -218,22 +225,22 @@ export function NoStage({ navigation }: Props<'NoStage'>) {
     </View>
   );
 }
-const s = StyleSheet.create({
+const useStyles = makeStyles((look) => ({
   bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingBottom: 8 },
   month: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, marginTop: 10, paddingHorizontal: 14 },
   tick: {
     width: 26,
     height: 26,
-    borderRadius: 9,
+    borderRadius: look.round(9),
     borderWidth: 2,
-    borderColor: C.edge,
-    backgroundColor: '#fff',
+    borderColor: look.edge,
+    backgroundColor: look.card,
     alignItems: 'center',
     justifyContent: 'center',
   },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 58, paddingVertical: 8 },
-  line: { borderBottomWidth: 1, borderBottomColor: C.line },
-  box: { backgroundColor: C.card, paddingHorizontal: 14 },
-  first: { borderTopLeftRadius: 22, borderTopRightRadius: 22 },
-  last: { borderBottomLeftRadius: 22, borderBottomRightRadius: 22 },
-});
+  line: { borderBottomWidth: 1, borderBottomColor: look.line },
+  box: { backgroundColor: look.card, paddingHorizontal: 14 },
+  first: { borderTopLeftRadius: look.cardCorner, borderTopRightRadius: look.cardCorner },
+  last: { borderBottomLeftRadius: look.cardCorner, borderBottomRightRadius: look.cardCorner },
+}));

@@ -9,10 +9,8 @@ import {
   KeyboardAvoidingView,
   Pressable,
   ScrollView,
-  StyleSheet,
   useWindowDimensions,
   View,
-  type ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { addHouse, EMPTY, getData, saveHouse, switchHouse, useData } from '../data/store';
@@ -21,7 +19,7 @@ import { HouseArt, Line, Pic } from '../icons/Icon';
 import type { PicName } from '../icons/names';
 import { Btn, Card, Field, Row, saveFailed, Sheet, Sub, T } from '../ui';
 import type { Props } from '../ui/nav';
-import { C } from '../ui/theme';
+import { makeStyles, useLook } from '../ui/look';
 import { cleanName, parseNumber } from '../data/input';
 
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
@@ -33,6 +31,8 @@ const CHOICES: { id: ChoiceId; icon: PicName; title: string; sub: string }[] = [
 ];
 
 export function Start({ navigation, route }: Props<'Start'>) {
+  const look = useLook();
+  const s = useStyles();
   /** One more house: it is made only when its name is given, so leaving this page changes nothing. */
   const [adding, setAdding] = useState(!!route.params?.add);
   const front = useIsFocused();
@@ -117,14 +117,16 @@ export function Start({ navigation, route }: Props<'Start'>) {
     });
   const choose = (id: ChoiceId) => (id === 'template' ? setTemplate(true) : finish(id === 'excel'));
   return (
-    <KeyboardAvoidingView behavior="padding" style={s.dark}>
-      {front && <StatusBar style="light" />}
+    <KeyboardAvoidingView behavior="padding" style={s.top}>
+      {front && <StatusBar style={look.hero.ink === '#FFFFFF' ? 'light' : 'dark'} />}
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, paddingTop: i.top + 24 }}>
         <View style={{ paddingHorizontal: 26, gap: 4 }}>
-          <T w="bold" size={30} color="#fff">
+          <T w="bold" size={32} color={look.hero.ink}>
             {step === 'name' ? 'Name your house' : 'Start your house'}
           </T>
-          <T color={C.onNavy}>{step === 'name' ? 'You can change this later.' : 'You can load an Excel later too.'}</T>
+          <T color={look.hero.ink}>
+            {step === 'name' ? 'You can change this later.' : 'You can load an Excel later too.'}
+          </T>
         </View>
         <View style={{ flex: 1, justifyContent: 'flex-end', alignItems: 'center' }}>
           <HouseArt width={width} />
@@ -153,7 +155,7 @@ export function Start({ navigation, route }: Props<'Start'>) {
               <Btn title="Next" onPress={next} busy={busy} />
               {route.params?.add ? (
                 <Pressable onPress={navigation.goBack} accessibilityRole="button" style={s.link}>
-                  <T w="semi" size={14} color={C.blue}>
+                  <T w="semi" size={14} color={look.accent}>
                     Cancel
                   </T>
                 </Pressable>
@@ -163,7 +165,7 @@ export function Start({ navigation, route }: Props<'Start'>) {
                   accessibilityRole="button"
                   style={s.link}
                 >
-                  <T w="semi" size={14} color={C.blue}>
+                  <T w="semi" size={14} color={look.accent}>
                     I already have a backup in Google Drive
                   </T>
                 </Pressable>
@@ -187,11 +189,11 @@ export function Start({ navigation, route }: Props<'Start'>) {
                     </T>
                     <Sub>{c.sub}</Sub>
                   </View>
-                  <Line name="right" size={20} color={C.sub} />
+                  <Line name="right" size={20} color={look.sub} />
                 </Pressable>
               ))}
               <Pressable onPress={() => setStep('name')} accessibilityRole="button" style={s.link}>
-                <T w="semi" size={14} color={C.blue}>
+                <T w="semi" size={14} color={look.accent}>
                   Change the name or budget
                 </T>
               </Pressable>
@@ -212,24 +214,26 @@ export function Start({ navigation, route }: Props<'Start'>) {
     </KeyboardAvoidingView>
   );
 }
-const s = StyleSheet.create({
-  dark: {
-    flex: 1,
-    backgroundColor: C.navy,
-    experimental_backgroundImage: `linear-gradient(200deg, #2C5BD0 0%, ${C.mid} 42%, ${C.deep} 100%)`,
-  } as ViewStyle,
-  sheet: { backgroundColor: '#fff', borderTopLeftRadius: 32, borderTopRightRadius: 32, padding: 22, gap: 14 },
+const useStyles = makeStyles((look) => ({
+  top: { flex: 1, backgroundColor: look.hero.bg },
+  sheet: {
+    backgroundColor: look.ground,
+    borderTopLeftRadius: look.round(32),
+    borderTopRightRadius: look.round(32),
+    padding: 22,
+    gap: 14,
+  },
   choice: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
-    backgroundColor: '#F0F4FC',
-    borderRadius: 20,
+    backgroundColor: look.card,
+    borderRadius: look.round(20),
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderWidth: 2,
     borderColor: 'transparent',
   },
-  main: { backgroundColor: C.pick, borderColor: C.blue },
+  main: { backgroundColor: look.picked, borderColor: look.main },
   link: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-});
+}));

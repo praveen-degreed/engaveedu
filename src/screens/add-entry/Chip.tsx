@@ -1,9 +1,9 @@
 import React from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable } from 'react-native';
 import { Pic } from '../../icons/Icon';
 import type { PicName } from '../../icons/names';
 import { T } from '../../ui';
-import { C } from '../../ui/theme';
+import { makeStyles, useLook } from '../../ui/look';
 
 /** A small choice that shares its row equally with the others. */
 export function Chip({
@@ -17,31 +17,33 @@ export function Chip({
   onPress: () => void;
   icon?: PicName;
 }) {
+  const look = useLook();
+  const s = useStyles();
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: on }}
-      style={[s.chip, on && { backgroundColor: C.navy }]}
+      style={[s.chip, on && { backgroundColor: look.main }]}
     >
       {icon && <Pic name={icon} size={22} />}
-      <T w="semi" size={14} color={on ? '#fff' : C.ink} numberOfLines={1}>
+      <T w="semi" size={14} color={on ? look.onMain : look.ink} numberOfLines={1}>
         {label}
       </T>
     </Pressable>
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = makeStyles((look) => ({
   chip: {
     flex: 1,
     height: 42,
-    borderRadius: 16,
-    backgroundColor: '#fff',
+    borderRadius: look.round(16),
+    backgroundColor: look.card,
     flexDirection: 'row',
     gap: 6,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 4,
   },
-});
+}));

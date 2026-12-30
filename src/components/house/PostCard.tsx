@@ -6,11 +6,12 @@ import { deletePhoto, photoUri } from '../../data/photos';
 import { deletePost } from '../../data/store';
 import type { Post } from '../../data/types';
 import { Card, IconBtn, showError, Sub, T } from '../../ui';
-import { C } from '../../ui/theme';
+import { useLook } from '../../ui/look';
 import { weekday } from '../../data/days';
 
 /** One note from the site with its photos. Tap a photo to see it full screen and swipe to the others. */
 export function PostCard({ post: p, stage }: { post: Post; stage?: string }) {
+  const look = useLook();
   const [at, setAt] = useState<number | null>(null);
   const { width, height } = useWindowDimensions();
   const inset = useSafeAreaInsets();
@@ -49,7 +50,7 @@ export function PostCard({ post: p, stage }: { post: Post; stage?: string }) {
           </T>
           <Sub>{[`${weekday(p.date)}, ${dateLong(p.date)}`, stage].filter(Boolean).join(' · ')}</Sub>
         </View>
-        <IconBtn name="cross" label={`Delete ${p.title || 'note'}`} color={C.sub} onPress={remove} />
+        <IconBtn name="cross" label={`Delete ${p.title || 'note'}`} color={look.sub} onPress={remove} />
       </View>
       {!!p.note && <T>{p.note}</T>}
       {p.photos.length > 0 && (
@@ -64,7 +65,12 @@ export function PostCard({ post: p, stage }: { post: Post; stage?: string }) {
             >
               <Image
                 source={{ uri: photoUri(x) }}
-                style={{ width: '100%', height: one ? 210 : 130, borderRadius: 16, backgroundColor: C.soft }}
+                style={{
+                  width: '100%',
+                  height: one ? 210 : 130,
+                  borderRadius: look.round(16),
+                  backgroundColor: look.soft,
+                }}
                 resizeMode="cover"
                 resizeMethod="resize"
               />
@@ -103,11 +109,11 @@ export function PostCard({ post: p, stage }: { post: Post; stage?: string }) {
                 position: 'absolute',
                 top: inset.top + 8,
                 right: 12,
-                borderRadius: 22,
+                borderRadius: look.round(22),
                 backgroundColor: 'rgba(11,21,51,.75)',
               }}
             >
-              <IconBtn name="cross" label="Close photo" color="#fff" onPress={() => setAt(null)} />
+              <IconBtn name="cross" label="Close photo" color="#FFFFFF" onPress={() => setAt(null)} />
             </View>
           </View>
         )}

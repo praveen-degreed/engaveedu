@@ -1,6 +1,6 @@
 import { usePreventRemove } from '@react-navigation/native';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
 import { CategorySheet } from '../../components/money/CategorySheet';
 import { Keypad } from '../../components/money/Keypad';
 import { PhotoStrip } from '../../components/money/PhotoStrip';
@@ -29,7 +29,7 @@ import {
   T,
 } from '../../ui';
 import type { Props } from '../../ui/nav';
-import { C } from '../../ui/theme';
+import { makeStyles, useLook } from '../../ui/look';
 import { Chip } from './Chip';
 import {
   changeForm,
@@ -77,6 +77,8 @@ export function AddEntry(props: Props<'AddEntry'>) {
 }
 
 function EntryForm({ navigation, route, from }: Props<'AddEntry'> & { from?: Entry }) {
+  const look = useLook();
+  const s = useStyles();
   const p = route.params ?? {};
   const editId = p.id;
   const d = useData();
@@ -170,7 +172,7 @@ function EntryForm({ navigation, route, from }: Props<'AddEntry'> & { from?: Ent
         <View style={{ flex: 1, gap: 8 }}>
           <Keypad onDigit={press} onClear={() => setF((o) => ({ ...o, amount: '' }))} />
           {!!problem && (
-            <T size={14} color={C.bad} accessibilityLiveRegion="polite" style={{ textAlign: 'center' }}>
+            <T size={14} color={look.bad} accessibilityLiveRegion="polite" style={{ textAlign: 'center' }}>
               {problem}
             </T>
           )}
@@ -184,7 +186,7 @@ function EntryForm({ navigation, route, from }: Props<'AddEntry'> & { from?: Ent
         <T
           w="bold"
           size={42}
-          color={f.amount ? C.ink : C.edge}
+          color={f.amount ? look.ink : look.edge}
           numberOfLines={1}
           adjustsFontSizeToFit
           accessibilityLabel={`Amount ${showAmount(f.amount)}`}
@@ -208,7 +210,7 @@ function EntryForm({ navigation, route, from }: Props<'AddEntry'> & { from?: Ent
         accessibilityLabel={`For ${[what, category, stage?.name].filter(Boolean).join(', ') || 'nothing chosen yet'}. Change`}
         style={({ pressed }) => [
           s.what,
-          tried && !!(errors.category || errors.qty) && { borderColor: C.bad },
+          tried && !!(errors.category || errors.qty) && { borderColor: look.bad },
           pressed && { opacity: 0.6 },
         ]}
       >
@@ -223,7 +225,7 @@ function EntryForm({ navigation, route, from }: Props<'AddEntry'> & { from?: Ent
             </Sub>
           )}
         </View>
-        <Line name="right" size={18} color={C.sub} />
+        <Line name="right" size={18} color={look.sub} />
       </Pressable>
       {f.kind === 'payment' && (
         <View style={s.chips}>
@@ -312,18 +314,18 @@ function EntryForm({ navigation, route, from }: Props<'AddEntry'> & { from?: Ent
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = makeStyles((look) => ({
   what: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     minHeight: 54,
-    borderRadius: 18,
-    backgroundColor: '#fff',
+    borderRadius: look.round(18),
+    backgroundColor: look.card,
     paddingHorizontal: 14,
     paddingVertical: 5,
     borderWidth: 1.5,
     borderColor: 'transparent',
   },
   chips: { flexDirection: 'row', gap: 8, marginVertical: -3 },
-});
+}));

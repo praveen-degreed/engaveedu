@@ -32,7 +32,7 @@ export function Stage({ navigation, route }: Props<'Stage'>) {
     <Page
       title={x.stage.name}
       onBack={navigation.goBack}
-      more={() => navigation.navigate('Stages')}
+      more={() => navigation.navigate('EditStages')}
       footer={
         <>
           <Btn

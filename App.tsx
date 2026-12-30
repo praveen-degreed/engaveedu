@@ -14,7 +14,7 @@ import type { LineName } from './src/icons/names';
 import { Line } from './src/icons/Icon';
 import { Empty, T } from './src/ui';
 import type { Routes } from './src/ui/nav';
-import { C } from './src/ui/theme';
+import { useChosenLook, useLook } from './src/ui/look';
 import { Start } from './src/screens/Start';
 import { Home } from './src/screens/Home';
 import { Entries } from './src/screens/Entries';
@@ -30,10 +30,10 @@ import { Agreement } from './src/screens/agreement/Agreement';
 import { EditAgreement } from './src/screens/agreement/EditAgreement';
 import { ExtraWork } from './src/screens/agreement/ExtraWork';
 import { Statement } from './src/screens/Statement';
-import { House } from './src/screens/House';
 import { Houses } from './src/screens/Houses';
 import { DeleteHouse } from './src/screens/DeleteHouse';
 import { Stages } from './src/screens/Stages';
+import { EditStages } from './src/screens/EditStages';
 import { Stage } from './src/screens/Stage';
 import { NoStage } from './src/screens/NoStage';
 import { AddPost } from './src/screens/AddPost';
@@ -47,31 +47,36 @@ import { startUpdateChecks } from './src/update/check';
 Splash.preventAutoHideAsync().catch(() => {});
 const Stack = createNativeStackNavigator<Routes>();
 const Tab = createBottomTabNavigator();
-const theme = {
-  ...DefaultTheme,
-  colors: { ...DefaultTheme.colors, background: C.ground, primary: C.blue, text: C.ink },
-};
-const TABS: Record<string, LineName> = { Home: 'home', Entries: 'list', People: 'users', House: 'site' };
+const TABS: Record<string, LineName> = { Home: 'home', Entries: 'list', People: 'users', Settings: 'settings' };
 
 function TabBar({ state, navigation }: BottomTabBarProps) {
   const i = useSafeAreaInsets();
+  const look = useLook();
   const tab = (n: number) => {
     const r = state.routes[n];
     const on = state.index === n;
-    const color = on ? C.blue : '#6B789A';
+    const color = on ? look.tab.onInk : look.tab.ink;
     return (
       <Pressable
         key={r.key}
         accessibilityRole="tab"
         accessibilityState={{ selected: on }}
         accessibilityLabel={r.name}
-        style={{ flex: 1, height: 58, alignItems: 'center', justifyContent: 'center', gap: 2 }}
+        style={{
+          flex: 1,
+          height: '100%',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 2,
+          borderRadius: look.round(29),
+          backgroundColor: on ? look.tab.on : 'transparent',
+        }}
         onPress={() => {
           const e = navigation.emit({ type: 'tabPress', target: r.key, canPreventDefault: true });
           if (!on && !e.defaultPrevented) navigation.navigate(r.name);
         }}
       >
-        <Line name={TABS[r.name]} size={25} color={color} />
+        <Line name={TABS[r.name]} size={23} color={color} />
         <T w="semi" size={12} color={color}>
           {r.name}
         </T>
@@ -82,19 +87,17 @@ function TabBar({ state, navigation }: BottomTabBarProps) {
     <View
       style={{
         position: 'absolute',
-        left: 0,
-        right: 0,
-        bottom: 0,
+        left: 14,
+        right: 14,
+        bottom: i.bottom + 10,
+        height: 68,
+        padding: 4,
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#fff',
-        borderTopLeftRadius: 28,
-        borderTopRightRadius: 28,
-        paddingTop: 6,
-        paddingHorizontal: 8,
-        paddingBottom: i.bottom + 6,
-        elevation: 16,
-        shadowColor: C.navy,
+        backgroundColor: look.tab.bg,
+        borderWidth: 1,
+        borderColor: look.tab.line,
+        borderRadius: look.round(34),
       }}
     >
       {tab(0)}
@@ -104,18 +107,17 @@ function TabBar({ state, navigation }: BottomTabBarProps) {
         accessibilityLabel="Add entry"
         onPress={() => navigation.navigate('AddEntry')}
         style={({ pressed }) => ({
-          width: 64,
-          height: 64,
-          borderRadius: 22,
-          marginTop: -34,
-          marginHorizontal: 6,
-          backgroundColor: pressed ? C.mid : C.blue,
+          width: 54,
+          height: 54,
+          borderRadius: look.round(27),
+          marginHorizontal: 5,
+          backgroundColor: look.tab.plus,
           alignItems: 'center',
           justifyContent: 'center',
-          elevation: 6,
+          opacity: pressed ? 0.8 : 1,
         })}
       >
-        <Line name="plus" size={32} color="#fff" />
+        <Line name="plus" size={28} color={look.tab.onPlus} />
       </Pressable>
       {tab(2)}
       {tab(3)}
@@ -127,7 +129,7 @@ const Tabs = () => (
     <Tab.Screen name="Home" component={Home} />
     <Tab.Screen name="Entries" component={Entries} />
     <Tab.Screen name="People" component={People} />
-    <Tab.Screen name="House" component={House} />
+    <Tab.Screen name="Settings" component={Settings} />
   </Tab.Navigator>
 );
 
@@ -155,10 +157,10 @@ function Screens() {
       <Stack.Screen name="Houses" component={Houses} />
       <Stack.Screen name="DeleteHouse" component={DeleteHouse} />
       <Stack.Screen name="Stages" component={Stages} />
+      <Stack.Screen name="EditStages" component={EditStages} />
       <Stack.Screen name="Stage" component={Stage} />
       <Stack.Screen name="NoStage" component={NoStage} />
       <Stack.Screen name="ImportExcel" component={ImportExcel} />
-      <Stack.Screen name="Settings" component={Settings} />
       <Stack.Screen name="Export" component={Export} />
       <Stack.Screen name="Backup" component={Backup} />
     </Stack.Navigator>
@@ -176,6 +178,8 @@ export default function App() {
   useEffect(load, [load]);
   useEffect(() => (state === 'ready' ? startBackups() : undefined), [state]);
   useEffect(startUpdateChecks, []);
+  const look = useLook();
+  const { mode } = useChosenLook();
   const nav = useNavigationContainerRef<Routes>();
   /** Another app sent an Excel or a payment picture: open it, ready to check. A house without a name gets its name first. */
   const openReceived = useCallback(() => {
@@ -201,8 +205,8 @@ export default function App() {
   return (
     // Sheets are drawn by the provider inside, so the screen edges must be known outside it.
     <SafeAreaProvider>
-      <GluestackUIProvider mode="light">
-        <StatusBar style="dark" />
+      <GluestackUIProvider mode={mode === 'phone' ? 'system' : mode} style={{ backgroundColor: look.ground }}>
+        <StatusBar style={look.dark ? 'light' : 'dark'} />
         {state === 'failed' ? (
           <View style={{ flex: 1, justifyContent: 'center' }}>
             <Empty
@@ -217,7 +221,15 @@ export default function App() {
             />
           </View>
         ) : (
-          <NavigationContainer ref={nav} onReady={openReceived} theme={theme}>
+          <NavigationContainer
+            ref={nav}
+            onReady={openReceived}
+            theme={{
+              ...DefaultTheme,
+              dark: look.dark,
+              colors: { ...DefaultTheme.colors, background: look.ground, primary: look.accent, text: look.ink },
+            }}
+          >
             <Screens />
           </NavigationContainer>
         )}

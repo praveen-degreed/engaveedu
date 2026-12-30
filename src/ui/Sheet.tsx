@@ -8,7 +8,7 @@ import {
   ActionsheetDragIndicatorWrapper,
   ActionsheetScrollView,
 } from '@/components/ui/actionsheet';
-import { C } from './theme';
+import { useLook } from './look';
 import { T } from './Text';
 
 export function Sheet({
@@ -22,20 +22,22 @@ export function Sheet({
   title: string;
   children: React.ReactNode;
 }) {
+  const look = useLook();
   return (
     <Actionsheet isOpen={open} onClose={onClose}>
       <ActionsheetBackdrop />
       <ActionsheetContent
         style={{
           maxHeight: '85%',
-          backgroundColor: C.ground,
-          borderTopLeftRadius: 28,
-          borderTopRightRadius: 28,
+          borderWidth: 0,
+          backgroundColor: look.ground,
+          borderTopLeftRadius: look.round(28),
+          borderTopRightRadius: look.round(28),
           paddingHorizontal: 18,
         }}
       >
         <ActionsheetDragIndicatorWrapper>
-          <ActionsheetDragIndicator />
+          <ActionsheetDragIndicator style={{ backgroundColor: look.edge }} />
         </ActionsheetDragIndicatorWrapper>
         <T w="bold" size={19} style={{ alignSelf: 'flex-start', marginVertical: 10 }}>
           {title}

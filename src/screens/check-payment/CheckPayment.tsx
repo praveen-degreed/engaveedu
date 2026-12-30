@@ -7,7 +7,7 @@ import { getHouses, readHouse } from '../../data/store';
 import { readPayment, type PaymentRead } from '../../payments/readPayment';
 import { Empty, Page, Sub } from '../../ui';
 import type { Props } from '../../ui/nav';
-import { C } from '../../ui/theme';
+import { useLook } from '../../ui/look';
 import type { HouseData } from './check';
 import { CheckForm } from './CheckForm';
 
@@ -15,6 +15,7 @@ type State = { picture: string; read: PaymentRead; houses: HouseData[] } | 'read
 
 /** Opened when a payment screenshot is shared with the app. Nothing is saved before the person says so. */
 export function CheckPayment(props: Props<'CheckPayment'>) {
+  const look = useLook();
   const { navigation, route } = props;
   const [state, setState] = useState<State>('reading');
   const started = useRef(false);
@@ -40,7 +41,7 @@ export function CheckPayment(props: Props<'CheckPayment'>) {
     return (
       <Page title="Check payment" close onBack={navigation.goBack}>
         <View style={{ alignItems: 'center', gap: 14, paddingTop: 90 }}>
-          <ActivityIndicator size="large" color={C.blue} />
+          <ActivityIndicator size="large" color={look.accent} />
           <Sub>Reading your picture</Sub>
         </View>
       </Page>

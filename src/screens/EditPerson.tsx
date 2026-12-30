@@ -8,12 +8,13 @@ import { TRADES } from '../icons/names';
 import { Btn, Card, Chips, Empty, Field, Head, KV, Page, PicChoice, showError, Sub, T, Toggle } from '../ui';
 import { useLeaveGuard } from '../ui/leave';
 import type { Props } from '../ui/nav';
-import { C } from '../ui/theme';
+import { useLook } from '../ui/look';
 import { BASES, KINDS } from '../data/people';
 import { cleanName, readNumber, sameName } from '../data/input';
 
 const text = (n?: number) => (n ? String(n) : '');
 export function EditPerson({ navigation, route }: Props<'EditPerson'>) {
+  const look = useLook();
   const d = useData();
   const id = route.params?.id;
   const [old] = useState(() => d.people.find((p) => p.id === id));
@@ -82,7 +83,7 @@ export function EditPerson({ navigation, route }: Props<'EditPerson'>) {
       footer={
         <View style={{ flex: 1, gap: 8 }}>
           {!!bad && (
-            <T size={13} color={C.bad} accessibilityLiveRegion="polite">
+            <T size={13} color={look.bad} accessibilityLiveRegion="polite">
               {nameError || phoneError || 'Fill in the agreed price, or turn it off.'}
             </T>
           )}
@@ -121,10 +122,10 @@ export function EditPerson({ navigation, route }: Props<'EditPerson'>) {
                 alignItems: 'center',
                 gap: 12,
                 padding: 12,
-                borderRadius: 20,
+                borderRadius: look.round(20),
                 borderWidth: 2,
-                backgroundColor: on ? C.pick : '#fff',
-                borderColor: on ? C.blue : 'transparent',
+                backgroundColor: on ? look.picked : look.card,
+                borderColor: on ? look.main : 'transparent',
               }}
             >
               <Pic name={k.icon} size={46} />
@@ -132,7 +133,7 @@ export function EditPerson({ navigation, route }: Props<'EditPerson'>) {
                 <T w="semi">{k.title}</T>
                 <Sub>{k.text}</Sub>
               </View>
-              {on && <Line name="tick" size={20} color={C.blue} />}
+              {on && <Line name="tick" size={20} color={look.accent} />}
             </Pressable>
           );
         })}
@@ -197,7 +198,7 @@ export function EditPerson({ navigation, route }: Props<'EditPerson'>) {
           )}
           <Card pad={0} style={{ paddingHorizontal: 14 }}>
             <KV k="Agreed total" last>
-              <T w="bold" size={18} color={C.blue}>
+              <T w="bold" size={18} color={look.accent}>
                 {rupees(agreed)}
               </T>
             </KV>

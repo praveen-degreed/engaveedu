@@ -1,190 +1,110 @@
-import React, { useRef, useState } from 'react';
-import { Alert, View } from 'react-native';
-import { today } from '../data/format';
-import { stagesOf, stageTotals, startStage, suggestStages } from '../data/stages';
-import { getData, newId, saveHouse, useData } from '../data/store';
-import type { Stage } from '../data/types';
-import { Btn, Card, DateField, Field, KeyboardSpace, Page, Row, saveFailed, Sheet, Sub } from '../ui';
+import React, { useMemo, useState } from 'react';
+import { rupees } from '../data/format';
+import { stageOf, stageTotals } from '../data/stages';
+import { useData } from '../data/store';
+import { Btn, Card, Head, Page, Row, Sub, T } from '../ui';
 import type { Props } from '../ui/nav';
 import { stagePic, stageText } from '../components/house/look';
-import { cleanName, sameName } from '../data/input';
+import { PostCard } from '../components/house/PostCard';
+import { PhotoStrip } from '../components/money/PhotoStrip';
 
-/** The stages of this house in building order. The first time, a list is suggested and nothing is saved until the person agrees. */
-export function Stages({ navigation }: Props<'Stages'>) {
+const FIRST = 5;
+/** What each stage cost, and the notes and photos from the site. Opened from the stage card on Home. */
+export function Stages({ navigation: nav }: Props<'Stages'>) {
   const d = useData();
-  const saved = stagesOf(d.house);
-  const [draft, setDraft] = useState(() => (saved.length ? null : suggestStages(d.posts, newId)));
-  const stages = draft?.stages ?? saved;
-  const now = draft ? draft.stage : d.house.stage;
-  const own = !!draft && d.posts.some((p) => p.isStage);
-  const [open, setOpen] = useState(false);
-  const [id, setId] = useState<string | null>(null);
-  const [name, setName] = useState('');
-  const [from, setFrom] = useState('');
-  const [tried, setTried] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const lock = useRef(false);
-  const views = stageTotals({ ...d, house: { ...d.house, stages, stage: now } }).list;
-  const clean = cleanName(name);
-  const at = stages.findIndex((s) => s.id === id);
-  const error = !clean
-    ? 'Type a name for the stage.'
-    : stages.some((s) => s.id !== id && sameName(s.name, clean))
-      ? 'You already have a stage with this name.'
-      : undefined;
-  /** While the list is only suggested, changes stay on this screen. */
-  const put = async (next: Stage[], current: string | undefined) => {
-    if (draft) {
-      setDraft({ stages: next, stage: current ?? '' });
-      return true;
-    }
-    if (lock.current) return false;
-    lock.current = true;
-    setBusy(true);
-    try {
-      await saveHouse({ stages: next, stage: current });
-      return true;
-    } catch {
-      saveFailed();
-      return false;
-    } finally {
-      lock.current = false;
-      setBusy(false);
-    }
-  };
-  const show = (s?: Stage) => {
-    setId(s?.id ?? null);
-    setName(s?.name ?? '');
-    setFrom(s?.from ?? '');
-    setTried(false);
-    setOpen(true);
-  };
-  const save = async () => {
-    setTried(true);
-    if (error) return;
-    const next = id
-      ? stages.map((s) => (s.id === id ? { ...s, name: clean, from } : s))
-      : [...stages, { id: newId(), name: clean, from: '' }];
-    if (await put(next, now)) setOpen(false);
-  };
-  const build = async () => {
-    const named = stages.map((s) => (s.id === id && !error ? { ...s, name: clean, from } : s));
-    if (await put(startStage(named, id!, today()), id!)) setOpen(false);
-  };
-  const move = (by: number) => {
-    const next = [...stages];
-    const [s] = next.splice(at, 1);
-    next.splice(at + by, 0, s);
-    void put(next, now);
-  };
-  const remove = () => {
-    const used = draft ? 0 : d.entries.filter((e) => e.stageId === id).length;
-    Alert.alert(
-      `Remove ${stages[at].name}?`,
-      used
-        ? `${used} ${used === 1 ? 'entry stays' : 'entries stay'} in the app, but will have no stage.`
-        : 'No entry uses it. You can add it again later.',
-      [
-        { text: 'Keep it', style: 'cancel' },
-        {
-          text: 'Remove',
-          style: 'destructive',
-          onPress: async () => {
-            if (
-              await put(
-                stages.filter((s) => s.id !== id),
-                now === id ? undefined : now,
-              )
-            )
-              setOpen(false);
-          },
-        },
-      ],
-    );
-  };
-  const use = async () => {
-    if (!draft || lock.current) return;
-    if (stages.length && !stages.some((s) => s.id === now))
-      return Alert.alert(
-        'Which stage are you building now?',
-        'Tap that stage in the list, then tap We are building this now.',
-      );
-    lock.current = true;
-    setBusy(true);
-    try {
-      const { stages: list, stage } = draft;
-      await saveHouse({ stages: stage ? startStage(list, stage, today()) : list, stage: stage || undefined });
-      if (getData().entries.some((e) => !e.stageId)) navigation.replace('NoStage');
-      else navigation.goBack();
-    } catch {
-      saveFailed();
-    } finally {
-      lock.current = false;
-      setBusy(false);
-    }
-  };
+  const [all, setAll] = useState(false);
+  const { list, none } = useMemo(() => stageTotals(d), [d]);
+  const now = list.find((x) => x.state === 'now');
+  const post = () => nav.navigate('AddPost', now ? { stageId: now.stage.id } : undefined);
+  // Newest first, as a house is looked at: what is being built, then what is behind it.
+  const done = list.filter((x) => x.state === 'done').reverse();
+  const later = list.filter((x) => x.state === 'later');
+  const posts = all ? d.posts : d.posts.slice(0, FIRST);
   return (
     <Page
-      title="Stages of your house"
-      onBack={navigation.goBack}
-      action="+ Add"
-      onAction={() => show()}
-      footer={draft ? <Btn title="Use these stages" onPress={use} busy={busy} style={{ flex: 1 }} /> : undefined}
+      title="Stages"
+      onBack={nav.goBack}
+      action={list.length ? 'Change' : undefined}
+      onAction={() => nav.navigate('EditStages')}
     >
-      <Sub>
-        {draft
-          ? `${own ? 'This list starts from the stages you noted before. ' : ''}${now ? 'Tap a stage to rename it, remove it, or say that you are building it now.' : 'Tap the stage you are building now. You can also rename or remove any of them.'} Nothing is saved until you tap Use these stages.`
-          : 'New payments go into the stage you are building now. Tap a stage to change it.'}
-      </Sub>
-      <Card pad={2} style={{ paddingHorizontal: 14 }}>
-        {views.map((x, i) => (
+      {!list.length ? (
+        <Card style={{ gap: 12 }}>
+          <T w="semi" size={17}>
+            Follow your house stage by stage
+          </T>
+          <Sub>
+            See what each stage cost, with its photos. Tell the app the stages of your house and which one is being
+            built now.
+          </Sub>
+          <Btn title="Set up the stages" onPress={() => nav.navigate('EditStages')} />
+        </Card>
+      ) : now ? (
+        <Card style={{ gap: 8 }}>
           <Row
-            key={x.stage.id}
-            icon={stagePic(x.stage.name)}
-            title={`${i + 1}. ${x.stage.name}`}
-            sub={stageText(x)}
-            tag={x.state === 'now' ? { tone: 'ok', text: 'Now' } : undefined}
-            onPress={() => show(x.stage)}
-            last={i === views.length - 1}
+            icon={stagePic(now.stage.name)}
+            title={`Now: ${now.stage.name}`}
+            sub={now.stage.from ? stageText(now).replace('Building now · from', 'Since') : 'Building now'}
+            onPress={() => nav.navigate('Stage', { id: now.stage.id })}
+            last
           />
-        ))}
-        {!views.length && (
-          <View style={{ padding: 14 }}>
-            <Sub>No stages. Tap Add to make one.</Sub>
-          </View>
-        )}
-      </Card>
-      <Sheet open={open} onClose={() => setOpen(false)} title={id ? 'Change stage' : 'New stage'}>
-        {!!id && id !== now && <Btn title="We are building this now" onPress={build} busy={busy} />}
-        <Field
-          label="Name"
-          value={name}
-          onChangeText={setName}
-          maxLength={30}
-          placeholder="Like Plastering"
-          autoCapitalize="sentences"
-          error={tried ? error : undefined}
-        />
-        {!!id &&
-          (from ? (
-            <Card pad={0} style={{ paddingHorizontal: 14 }}>
-              <DateField label="Started on" value={from} onChange={setFrom} last />
-            </Card>
-          ) : (
-            <Btn title="Add the start date" kind="soft" onPress={() => setFrom(today())} />
-          ))}
-        <Btn title="Save" kind={id && id !== now ? 'soft' : 'main'} onPress={save} busy={busy} />
-        {!!id && (
-          <View style={{ flexDirection: 'row', gap: 12 }}>
-            {at > 0 && <Btn title="Move up" kind="soft" onPress={() => move(-1)} busy={busy} style={{ flex: 1 }} />}
-            {at < stages.length - 1 && (
-              <Btn title="Move down" kind="soft" onPress={() => move(1)} busy={busy} style={{ flex: 1 }} />
-            )}
-          </View>
-        )}
-        {!!id && <Btn title="Remove" kind="danger" onPress={remove} busy={busy} />}
-        <KeyboardSpace />
-      </Sheet>
+          <T w="bold" size={26}>
+            {rupees(now.spent)}
+          </T>
+          <PhotoStrip photos={now.photos.slice(0, 8)} onAdd={post} />
+        </Card>
+      ) : (
+        <Card style={{ gap: 12 }}>
+          <T w="semi" size={17}>
+            Which stage is being built now?
+          </T>
+          <Btn title="Choose the stage" onPress={() => nav.navigate('EditStages')} />
+        </Card>
+      )}
+      {list.length > 0 && none.count > 0 && (
+        <Card pad={2} style={{ paddingHorizontal: 14 }}>
+          <Row
+            icon="bill"
+            title="No stage yet"
+            sub={`${none.count} ${none.count === 1 ? 'payment' : 'payments'}. Tap to choose`}
+            value={rupees(none.spent)}
+            onPress={() => nav.navigate('NoStage')}
+            last
+          />
+        </Card>
+      )}
+      {[['Finished stages', done] as const, ['Coming next', later] as const].map(
+        ([title, group]) =>
+          group.length > 0 && (
+            <React.Fragment key={title}>
+              <Head title={title} />
+              <Card pad={2} style={{ paddingHorizontal: 14 }}>
+                {group.map((x, i) => (
+                  <Row
+                    key={x.stage.id}
+                    icon={stagePic(x.stage.name)}
+                    title={x.stage.name}
+                    sub={stageText(x)}
+                    value={x.spent > 0 ? rupees(x.spent) : undefined}
+                    onPress={() => nav.navigate('Stage', { id: x.stage.id })}
+                    last={i === group.length - 1}
+                  />
+                ))}
+              </Card>
+            </React.Fragment>
+          ),
+      )}
+      <Head title="Site notes and photos" right="+ Add" onRight={post} />
+      {posts.map((p) => (
+        <PostCard key={p.id} post={p} stage={stageOf(d.house, p)?.name} />
+      ))}
+      {!d.posts.length && (
+        <Card>
+          <Sub>Nothing yet. Add a photo or a note when something changes on the site.</Sub>
+        </Card>
+      )}
+      {posts.length < d.posts.length && (
+        <Btn kind="soft" title={`Show all ${d.posts.length}`} onPress={() => setAll(true)} />
+      )}
     </Page>
   );
 }

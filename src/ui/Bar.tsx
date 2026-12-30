@@ -1,25 +1,20 @@
 import React from 'react';
 import { View } from 'react-native';
-import { C } from './theme';
+import { useLook } from './look';
+import type { Block } from './looks';
 
-export function Bar({ value, of, dark }: { value: number; of: number; dark?: boolean }) {
+/** How much of something is reached. `on` is the block it stands on, when that is not a card. */
+export function Bar({ value, of, on }: { value: number; of: number; on?: Block }) {
+  const look = useLook();
   const p = of > 0 ? Math.min(100, (value / of) * 100) : 0;
+  const round = { height: 8, borderRadius: look.round(4) };
   return (
-    <View
-      style={{
-        height: 8,
-        borderRadius: 4,
-        backgroundColor: dark ? 'rgba(255,255,255,.18)' : C.soft,
-        overflow: 'hidden',
-      }}
-    >
+    <View style={[round, { backgroundColor: on ? on.track : look.soft, overflow: 'hidden' }]}>
       <View
-        style={{
-          height: 8,
-          borderRadius: 4,
-          width: `${p}%`,
-          backgroundColor: value > of && of > 0 ? '#FF7A66' : dark ? C.sky : C.blue,
-        }}
+        style={[
+          round,
+          { width: `${p}%`, backgroundColor: on ? on.button : value > of && of > 0 ? look.bad : look.main },
+        ]}
       />
     </View>
   );

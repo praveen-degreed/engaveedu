@@ -2,10 +2,10 @@
   "expo": {
     "name": "EngaVeedu",
     "slug": "engaveedu",
-    "version": "2.4.0",
+    "version": "2.5.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true
     },
@@ -18,7 +18,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.engaveedu.app",
-      "versionCode": 12
+      "versionCode": 14
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -58,10 +58,18 @@
         "expo-font",
         {
           "fonts": [
-            "node_modules/@expo-google-fonts/poppins/400Regular/Poppins_400Regular.ttf",
-            "node_modules/@expo-google-fonts/poppins/500Medium/Poppins_500Medium.ttf",
-            "node_modules/@expo-google-fonts/poppins/600SemiBold/Poppins_600SemiBold.ttf",
-            "node_modules/@expo-google-fonts/poppins/700Bold/Poppins_700Bold.ttf"
+            "node_modules/@expo-google-fonts/bricolage-grotesque/400Regular/BricolageGrotesque_400Regular.ttf",
+            "node_modules/@expo-google-fonts/bricolage-grotesque/500Medium/BricolageGrotesque_500Medium.ttf",
+            "node_modules/@expo-google-fonts/bricolage-grotesque/600SemiBold/BricolageGrotesque_600SemiBold.ttf",
+            "node_modules/@expo-google-fonts/bricolage-grotesque/800ExtraBold/BricolageGrotesque_800ExtraBold.ttf",
+            "node_modules/@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf",
+            "node_modules/@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf",
+            "node_modules/@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf",
+            "node_modules/@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf",
+            "node_modules/@expo-google-fonts/archivo/400Regular/Archivo_400Regular.ttf",
+            "node_modules/@expo-google-fonts/archivo/500Medium/Archivo_500Medium.ttf",
+            "node_modules/@expo-google-fonts/archivo/600SemiBold/Archivo_600SemiBold.ttf",
+            "node_modules/@expo-google-fonts/archivo-narrow/700Bold/ArchivoNarrow_700Bold.ttf"
           ]
         }
       ],

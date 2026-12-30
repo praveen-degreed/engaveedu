@@ -1,12 +1,13 @@
 import React from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { Sub, T } from './Text';
-import { C } from './theme';
+import { useLook } from './look';
 
 export function Busy({ text }: { text: string }) {
+  const look = useLook();
   return (
     <View style={s.busy} accessibilityLiveRegion="polite">
-      <ActivityIndicator size="large" color={C.blue} />
+      <ActivityIndicator size="large" color={look.accent} />
       <T w="semi">{text}</T>
       <Sub>Please keep the app open.</Sub>
     </View>

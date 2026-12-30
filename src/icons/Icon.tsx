@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import Svg, { Path, SvgAst, parse } from 'react-native-svg';
+import { useLook } from '../ui/look';
 import { HOUSE, LINES, PICS } from './art';
 import type { LineName, PicName } from './names';
 
@@ -28,15 +29,8 @@ export const Pic = memo(function Pic({ name, size = 44 }: { name: PicName; size?
   return <SvgAst ast={getArt(PICS[name])} override={{ ...HIDDEN, width: px, height: px }} />;
 });
 
-export const Line = memo(function Line({
-  name,
-  size = 22,
-  color = '#0B1533',
-}: {
-  name: LineName;
-  size?: number;
-  color?: string;
-}) {
+export const Line = memo(function Line({ name, size = 22, color }: { name: LineName; size?: number; color?: string }) {
+  const look = useLook();
   const px = Math.round(size);
   return (
     <Svg
@@ -45,7 +39,7 @@ export const Line = memo(function Line({
       height={px}
       viewBox="0 0 24 24"
       fill="none"
-      stroke={color}
+      stroke={color ?? look.ink}
       strokeWidth={2.1}
       strokeLinecap="round"
       strokeLinejoin="round"
